@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meetly – Meet Your City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b3a">
+<meta name="description" content="Meetly – Meet Your City. Messenger by Muhammad Khizr.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#0b3b3a;--pri:#0f7a73;--pri2:#0b5e59;--acc:#ffb400;--bg:#f3f6f5;--sf:#fff;--tx:#12201f;--mu:#6b7c7a;--bd:#e2e9e7;--mine:#0f7a73;--mineTx:#fff;--their:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1514;--sf:#112321;--tx:#e8f1ef;--mu:#8aa09c;--bd:#1d3532;--their:#17302d;--mine:#0f7a73}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+/* auth */
+#auth,#cfg{height:100%;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 80% -10%,#15a095 0,transparent 60%),linear-gradient(160deg,#0b3b3a,#06201f);overflow:auto}
+.card{width:100%;max-width:400px;background:var(--sf);border-radius:20px;padding:28px 24px;box-shadow:0 20px 60px #0006}
+.brand{text-align:center;margin-bottom:20px}
+.brand img{width:68px;height:68px;border-radius:18px}
+.brand h1{font-size:30px;letter-spacing:-.5px;margin-top:10px;color:var(--ink)}
+@media(prefers-color-scheme:dark){.brand h1{color:#fff}}
+.brand p{color:var(--pri);font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{padding:9px;border-radius:9px;font-weight:600;color:var(--mu)}
+.tabs button.on{background:var(--sf);color:var(--tx);box-shadow:0 1px 4px #0002}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--sf)}
+input:focus{border-color:var(--pri);outline:0}
+.btn{width:100%;margin-top:18px;padding:13px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700}
+.btn:hover{background:var(--pri2)}.btn:disabled{opacity:.6}
+.err{color:#d6336c;font-size:13px;margin-top:10px;min-height:18px}
+.by{text-align:center;color:var(--mu);font-size:12.5px;margin-top:14px}
+.setup{background:#fff3cd;color:#664d03;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
+/* app */
+#app{height:100%;display:grid;grid-template-columns:380px 1fr}
+#side{display:flex;flex-direction:column;background:var(--sf);border-right:1px solid var(--bd);min-height:0}
+.top{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff}
+.top img{width:34px;height:34px;border-radius:9px}
+.top b{font-size:19px;letter-spacing:-.3px}.top small{display:block;opacity:.7;font-size:11.5px;margin-top:-2px}
+#panel{flex:1;overflow:auto;min-height:0}
+.search{padding:12px 14px;position:sticky;top:0;background:var(--sf);z-index:2}
+.row{display:flex;gap:12px;align-items:center;padding:11px 16px;width:100%;text-align:left;border-bottom:1px solid var(--bd)}
+.row:hover,.row.on{background:var(--bg)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px}
+.row .m{flex:1;min-width:0}.row .m b{display:block}.row .m span{display:block;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row time{font-size:11.5px;color:var(--mu)}
+.lbl{padding:12px 16px 4px;color:var(--mu);font-size:13px;font-weight:600}
+.empty{padding:40px 24px;text-align:center;color:var(--mu)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);background:var(--sf)}
+nav button{padding:10px 0 9px;color:var(--mu);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:var(--pri);box-shadow:inset 0 2px 0 var(--acc)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prof{padding:28px 20px;text-align:center}.prof .av{width:84px;height:84px;font-size:34px;margin:0 auto 12px}
+.prof h2{font-size:20px}.prof p{color:var(--mu)}
+.prof .btn{max-width:260px;background:#d6336c}
+.citycard{margin:16px;padding:20px;border-radius:18px;background:linear-gradient(135deg,var(--ink),var(--pri));color:#fff}
+.citycard h3{font-size:22px}.citycard p{opacity:.85;margin:4px 0 14px}
+.citycard button{background:var(--acc);color:#241b00;font-weight:700;padding:10px 18px;border-radius:999px}
+/* chat */
+#chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+.ch{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.ch .back{display:none;font-size:22px;padding:4px 8px}
+.ch b{display:block}.ch span{font-size:12px;color:var(--mu)}
+#msgs{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(var(--bd) 1px,transparent 1px);background-size:22px 22px}
+.b{max-width:min(76%,520px);padding:8px 12px 6px;border-radius:16px;background:var(--their);border:1px solid var(--bd);word-wrap:break-word;white-space:pre-wrap}
+.b.me{align-self:flex-end;background:var(--mine);color:var(--mineTx);border-color:transparent;border-bottom-right-radius:4px}
+.b:not(.me){border-bottom-left-radius:4px}
+.b i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--pri)}
+.b small{display:block;text-align:right;font-size:10.5px;opacity:.65;margin-top:2px}
+.comp{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--sf);border-top:1px solid var(--bd)}
+.comp input{border-radius:999px;padding:12px 18px}
+.send{flex:none;width:46px;height:46px;border-radius:50%;background:var(--pri);display:grid;place-items:center}
+.send svg{width:20px;height:20px;fill:#fff}
+.none{margin:auto;text-align:center;color:var(--mu);padding:20px}
+.none img{width:90px;opacity:.9;border-radius:24px;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:9}
+@media(max-width:760px){
+#app{grid-template-columns:1fr}
+#chat{position:fixed;inset:0;transform:translateX(100%);transition:transform .22s;z-index:5}
+#app.open #chat{transform:none}.ch .back{display:block}
+}
+@media(prefers-reduced-motion:reduce){#chat{transition:none}}
+
+nav span{font-size:19px;line-height:1}nav button{font-size:11px}
+.row{cursor:pointer}.mini{padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);font-size:12.5px;font-weight:600;flex:none}
+.mini:disabled{opacity:.6}.mini:not(:disabled):hover{background:var(--pri);color:#fff}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.set b{display:block;font-weight:600}.set span{font-size:12.5px;color:var(--mu)}
+.set input[type=checkbox]{width:44px;height:24px;accent-color:var(--pri);flex:none}
+.set select{padding:7px 10px;border-radius:10px;border:1.5px solid var(--bd);background:var(--sf);color:var(--tx)}
+.ib{font-size:20px;width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center}.ib:hover{background:var(--bg)}
+.ib.rec{background:#d6336c;animation:pl 1s infinite}@keyframes pl{50%{opacity:.5}}
+.b img,.b video{display:block;max-width:100%;border-radius:10px;margin-bottom:2px;cursor:zoom-in}.b audio{max-width:230px;height:40px}.b a{color:inherit;font-weight:600}
+.ov{position:fixed;inset:0;z-index:20;background:#05100f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#lv{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:110px;border-radius:14px;border:2px solid #fff6;z-index:2}
+.ct{position:absolute;top:calc(20px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-weight:700;text-shadow:0 1px 6px #000;z-index:2}
+.cb{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));display:flex;gap:18px;z-index:2}.ringbox .cb{position:static;margin-top:30px}
+.cb button{width:62px;height:62px;border-radius:50%;background:#ffffff26;font-size:26px;backdrop-filter:blur(6px)}.cb .end{background:#e03131}.cb .ok{background:#2f9e44}
+.ringbox .av{width:96px;height:96px;font-size:40px;margin-bottom:12px}
+#viewer{background:#000;justify-content:flex-start;cursor:pointer}.vh{width:100%;display:flex;gap:12px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;z-index:2}.vh span{flex:1;opacity:.7;font-size:13px}.vh button{color:#fff;font-size:20px;padding:4px 8px}
+.vc{flex:1;width:100%;display:grid;place-items:center;overflow:hidden}.vc img,.vc video{max-width:100%;max-height:100%}.vc p{font-size:28px;font-weight:700;padding:30px;text-align:center}.vc[style]{align-self:stretch}
+#toast.up{bottom:140px}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:8px;background:linear-gradient(160deg,#0b3b3a,#06201f);color:#fff}
+#splash img{width:84px;height:84px;border-radius:22px}#splash b{font-size:28px;letter-spacing:-.5px}#splash small{color:var(--acc);font-weight:600}
+#off{position:fixed;top:0;left:0;right:0;z-index:40;background:#e03131;color:#fff;text-align:center;font-size:13px;padding:calc(4px + env(safe-area-inset-top)) 0 4px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(92vw,360px);background:var(--sf);color:var(--tx);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0008}dialog h3{margin-bottom:10px}dialog p{color:var(--mu);font-size:13px;margin-top:8px}
+.dact{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}.dact .mini{padding:9px 18px}.dact .pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.day{align-self:center;background:var(--sf);border:1px solid var(--bd);color:var(--mu);font-size:12px;padding:3px 12px;border-radius:999px;margin:8px 0}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--acc)}
+textarea{width:100%;min-height:130px;padding:12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font:12.5px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+ol.st{padding-left:20px;font-size:13.5px;line-height:1.6;margin-bottom:12px}ol.st b{font-weight:600}.card.wide{max-width:520px}
+</style>
+</head>
+<body>
+
+<section id="auth" class="hide">
+ <div class="card">
+  <div class="brand"><img src="icon-192.png" alt=""><h1>Meetly</h1><p>Meet Your City</p></div>
+  <div class="tabs"><button id="tLogin" class="on">Login</button><button id="tSign">Sign up</button></div>
+  <div id="fName" class="hide"><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="Muhammad Khizr"></div>
+  <label for="uid">User ID</label><input id="uid" autocomplete="username" autocapitalize="none" placeholder="e.g. khizr_01">
+  <div id="fCity" class="hide"><label for="city">Your city</label><input id="city" placeholder="Karachi"></div>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+  <div class="err" id="err"></div>
+  <button class="btn" id="go">Login</button>
+  <p class="by">Made by Muhammad Khizr</p>
+ </div>
+</section>
+
+<section id="cfg" class="hide"><div class="card wide">
+ <div class="brand"><img src="icon-192.png" alt=""><h1>Connect Meetly</h1><p>One-time Firebase setup</p></div>
+ <ol class="st">
+  <li>Open <b>console.firebase.google.com</b> and create a project.</li>
+  <li><b>Build → Authentication</b> → Get started → Sign-in method → enable <b>Email/Password</b>.</li>
+  <li><b>Build → Firestore Database</b> → Create database → Rules tab → paste <b>firestore.rules</b> → Publish.</li>
+  <li><b>Build → Storage</b> → Get started → Rules tab → paste <b>storage.rules</b> → Publish.</li>
+  <li><b>Project settings → Your apps → Web (&lt;/&gt;)</b> → copy <b>firebaseConfig</b> and paste it here.</li>
+ </ol>
+ <textarea id="cfgTxt" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." };' aria-label="Firebase config"></textarea>
+ <div class="err" id="cfgErr"></div>
+ <button class="btn" id="cfgGo" style="margin-top:6px">Save and start Meetly</button>
+ <p class="by">This saves the keys on this device. To share the app with others, paste the same keys into <b>firebaseConfig</b> in index.html and host it.</p>
+</div></section>
+<div id="app" class="hide">
+ <aside id="side">
+  <div class="top"><img src="icon-192.png" alt=""><div><b>Meetly</b><small>Meet Your City</small></div></div>
+  <div id="panel"></div>
+  <nav aria-label="Main"><button data-t="chats"><span>💬</span>Chats</button><button data-t="friends"><span>👥</span>Friends</button><button data-t="discover"><span>📍</span>Discover</button><button data-t="status"><span>⭕</span>Status</button><button data-t="profile"><span>👤</span>Profile</button></nav>
+ </aside>
+ <main id="chat">
+  <div class="none" id="noChat"><img src="icon-192.png" alt=""><h2>Meetly</h2><p>Select a chat or find someone by User ID.</p></div>
+  <div class="ch hide" id="ch"><button class="back" id="back" aria-label="Back">←</button><div class="av" id="chAv"></div><div style="flex:1;min-width:0"><b id="chT"></b><span id="chS"></span></div><button class="ib" id="aCall" aria-label="Voice call">📞</button><button class="ib" id="vCall" aria-label="Video call">🎥</button></div>
+  <div id="msgs" class="hide"></div>
+  <form class="comp hide" id="comp"><button type="button" class="ib" id="attach" aria-label="Attach file">📎</button><input id="txt" placeholder="Type a message" autocomplete="off" aria-label="Message"><button type="button" class="ib" id="mic" aria-label="Voice message">🎤</button><button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>
+ </main>
+</div>
+
+<div id="splash"><img src="icon-192.png" alt=""><b>Meetly</b><small>Meet Your City</small></div>
+<div id="off" class="hide" role="status">You're offline. Messages will send when you reconnect.</div>
+<dialog id="dlg"><form method="dialog"><h3 id="dT"></h3><input id="dI" aria-label="Value"><p id="dP"></p><div class="dact"><button class="mini" value="no">Cancel</button><button class="mini pri" value="ok">OK</button></div></form></dialog>
+<input type="file" id="file" class="hide" aria-hidden="true"><input type="file" id="sfile" class="hide" accept="image/*,video/*" aria-hidden="true">
+<div id="call" class="ov hide"><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div id="callT" class="ct"></div><div class="cb"><button id="cMute" aria-label="Mute">🎙️</button><button id="cCam" aria-label="Camera">📷</button><button id="cEnd" class="end" aria-label="End call">📵</button></div></div>
+<div id="ring" class="ov ringbox hide"><div class="av" id="ringAv"></div><h2 id="ringT"></h2><p id="ringS"></p><div class="cb"><button id="rNo" class="end" aria-label="Decline">✖</button><button id="rYes" class="ok" aria-label="Answer">✔</button></div></div>
+<div id="viewer" class="ov hide"></div>
+<script type="module">
+
+/* ====== 1) APNI FIREBASE KEYS YAHAN PASTE KAREIN ====== */
+const firebaseConfig={
+  apiKey:"AIzaSyBQoHrisObmqnIXq3sdw0ezfyHXXriRif0",
+  authDomain:"meetly-5fca0.firebaseapp.com",
+  projectId:"meetly-5fca0",
+  storageBucket:"meetly-5fca0.firebasestorage.app",
+  messagingSenderId:"703469452502",
+  appId:"1:703469452502:web:0afcce26013f3687be9d77"
+};
+/* ======================================================= */
+
+const $=s=>document.querySelector(s);
+const saved=(()=>{try{return JSON.parse(localStorage.getItem("meetly_fb"))}catch{return null}})();
+const cfg=firebaseConfig.apiKey.startsWith("YOUR_")?saved:firebaseConfig;
+if(!cfg?.apiKey){
+ document.querySelector("#splash").classList.add("hide");document.querySelector("#cfg").classList.remove("hide");
+ document.querySelector("#cfgGo").onclick=()=>{const t=document.querySelector("#cfgTxt").value,o={};
+  for(const m of t.matchAll(/["']?(\w+)["']?\s*:\s*["']([^"']*)["']/g))o[m[1]]=m[2];
+  if(!o.apiKey||!o.projectId)return document.querySelector("#cfgErr").textContent="Config not recognised. Paste the full firebaseConfig from Firebase Console.";
+  localStorage.setItem("meetly_fb",JSON.stringify(o));location.reload()};
+ await new Promise(()=>{})}
+const G="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+let FB;try{FB=Object.assign({},...await Promise.all(["app","auth","firestore","storage"].map(n=>import(G+n+".js"))))}
+catch(e){document.querySelector("#splash").innerHTML="<b>No connection</b><small>Could not load Firebase. Check your internet and reload.</small>";await new Promise(()=>{})}
+const {initializeApp,getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,getFirestore,doc,setDoc,getDoc,collection,query,where,orderBy,limit,limitToLast,onSnapshot,addDoc,getDocs,serverTimestamp,updateDoc,deleteDoc,getStorage,ref,uploadBytesResumable,getDownloadURL}=FB;
+const DEF={discoverable:true,showCity:true,showLastSeen:true,readReceipts:true,whoCanMessage:"everyone",statusFor:"friends"};
+let auth,db,st;
+{const app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);st=getStorage(app)}
+
+let me=null,tab="chats",chats=[],active=null,unsubChats=null,unsubMsgs=null,mode="login",results=[];
+const colors=["#0f7a73","#e8590c","#7048e8","#d6336c","#1c7ed6","#2f9e44","#c92a2a"];
+const colorOf=s=>colors[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%colors.length];
+const ini=n=>(n||"?").trim().charAt(0).toUpperCase();
+const slug=c=>(c||"").toLowerCase().replace(/[^a-z0-9]/g,"")||"general";
+const hm=t=>t?.toDate?t.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+const toast=m=>{const t=document.createElement("div");t.id="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2400)};
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+
+/* ---------- AUTH ---------- */
+function setMode(m){mode=m;$("#tLogin").classList.toggle("on",m=="login");$("#tSign").classList.toggle("on",m=="sign");
+ $("#fName").classList.toggle("hide",m=="login");$("#fCity").classList.toggle("hide",m=="login");
+ $("#go").textContent=m=="login"?"Login":"Create account";$("#err").textContent="";
+ $("#pw").autocomplete=m=="login"?"current-password":"new-password"}
+$("#tLogin").onclick=()=>setMode("login");$("#tSign").onclick=()=>setMode("sign");
+const errMsg=c=>({"auth/invalid-credential":"Wrong User ID or password.","auth/email-already-in-use":"This User ID is already taken.","auth/weak-password":"Password must be at least 6 characters.","auth/network-request-failed":"No internet connection.","auth/operation-not-allowed":"Enable Email/Password in Firebase Authentication.","permission-denied":"Firestore rules are not published yet.","auth/configuration-not-found":"Authentication is not set up in Firebase.","auth/api-key-not-valid.-please-pass-a-valid-api-key.":"Firebase API key is wrong."}[c]||"Something went wrong. Try again.");
+$("#go").onclick=async()=>{
+ const id=$("#uid").value.trim().toLowerCase(),pw=$("#pw").value,e=$("#err");e.textContent="";
+ if(!/^[a-z0-9_]{3,20}$/.test(id))return e.textContent="User ID: 3–20 letters, numbers or _ only.";
+ if(pw.length<6)return e.textContent="Password must be at least 6 characters.";
+ const name=$("#name").value.trim(),city=$("#city").value.trim();
+ if(mode=="sign"&&(!name||!city))return e.textContent="Please enter your name and city.";
+ $("#go").disabled=true;
+ try{
+  const email=id+"@meetly.app";
+  if(mode=="login")await signInWithEmailAndPassword(auth,email,pw);
+  else{window._signing=true;const c=await createUserWithEmailAndPassword(auth,email,pw);
+   me={uid:c.user.uid,userId:id,name,city,...DEF};
+   await setDoc(doc(db,"users",c.user.uid),{userId:id,name,city,...DEF,createdAt:serverTimestamp()});window._signing=false;boot()}
+ }catch(x){window._signing=false;e.textContent=errMsg(x.code)}
+ $("#go").disabled=false};
+[$("#uid"),$("#pw"),$("#name"),$("#city")].forEach(i=>i.addEventListener("keydown",e=>e.key=="Enter"&&$("#go").click()));
+
+onAuthStateChanged(auth,async u=>{
+ if(!u){hideSplash();me=null;unsubChats&&unsubChats();S.unsubs.forEach(f=>f());S.unsubs=[];endCall(false);$("#app").classList.add("hide");$("#auth").classList.remove("hide");return}
+ if(window._signing)return;
+ const s=await getDoc(doc(db,"users",u.uid));
+ me=s.exists()?{uid:u.uid,...DEF,...s.data()}:{uid:u.uid,userId:(u.email||"").split("@")[0],name:(u.email||"").split("@")[0],city:"General"};
+ boot()});
+
+const hideSplash=()=>$("#splash")?.classList.add("hide");setTimeout(hideSplash,4000);
+const ask=(t,v="",o={})=>new Promise(r=>{const d=$("#dlg"),i=$("#dI");$("#dT").textContent=t;$("#dP").textContent=o.msg||"";i.classList.toggle("hide",!!o.confirm);i.value=v;d.returnValue="";d.onclose=()=>r(d.returnValue=="ok"?(o.confirm?true:i.value.trim()||null):null);d.showModal();o.confirm||i.focus()});
+const dayLbl=d=>{const n=new Date(),y=new Date(Date.now()-864e5);return d.toDateString()==n.toDateString()?"Today":d.toDateString()==y.toDateString()?"Yesterday":d.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})};
+let ip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e});
+const setOff=()=>$("#off").classList.toggle("hide",navigator.onLine);addEventListener("online",setOff);addEventListener("offline",setOff);setOff();
+const S={friends:[],chats:[],statuses:[],unsubs:[]};
+let unsubPres=null,dc={t:0,u:[]};
+const pairId=(a,b)=>[a,b].sort().join("_");
+const isFriend=u=>S.friends.some(f=>f.status=="accepted"&&f.members.includes(u));
+const saveMe=p=>{Object.assign(me,p);return setDoc(doc(db,"users",me.uid),p,{merge:true})};
+const refresh=t=>{if(tab==t&&document.activeElement?.tagName!="INPUT")render()};
+function notify(t,b){if(!document.hidden)return toast(t+": "+b);
+ if("Notification"in window&&Notification.permission=="granted")navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:"icon-192.png",tag:"meetly"}))}
+
+function boot(){
+ hideSplash();$("#auth").classList.add("hide");$("#app").classList.remove("hide");
+ S.unsubs.forEach(f=>f());S.unsubs=[];
+ const on=(q,fn)=>S.unsubs.push(onSnapshot(q,fn,e=>console.warn(e.code)));
+ const P=["discoverable","showCity","showLastSeen","readReceipts","whoCanMessage","statusFor"];
+ const ping=()=>setDoc(doc(db,"users",me.uid),{...Object.fromEntries(P.map(k=>[k,me[k]])),lastSeen:serverTimestamp()},{merge:true});
+ ping();clearInterval(window._p);window._p=setInterval(ping,60000);
+ on(query(collection(db,"chats"),where("members","array-contains",me.uid)),s=>{
+  S.chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));
+  s.docChanges().forEach(ch=>{const c=ch.doc.data();
+   if(ch.type=="modified"&&c.lastFrom&&c.lastFrom!=me.uid&&!ch.doc.metadata.hasPendingWrites&&!(active?.chatId==ch.doc.id&&!document.hidden))notify(c.names?.[c.lastFrom]||"Meetly",c.last);
+   if(active?.chatId==ch.doc.id){paint();markRead()}});
+  refresh("chats")});
+ on(query(collection(db,"friends"),where("members","array-contains",me.uid)),s=>{S.friends=s.docs.map(d=>({id:d.id,...d.data()}));refresh("friends")});
+ const sm={};const pull=s=>{s.docChanges().forEach(c=>c.type=="removed"?delete sm[c.doc.id]:sm[c.doc.id]={id:c.doc.id,...c.doc.data()});S.statuses=Object.values(sm);refresh("status")};
+ on(query(collection(db,"statuses"),where("visibility","==","everyone")),pull);
+ on(query(collection(db,"statuses"),where("viewers","array-contains",me.uid)),pull);
+ on(query(collection(db,"statuses"),where("uid","==",me.uid)),pull);
+ on(query(collection(db,"calls"),where("to","==",me.uid),where("status","==","ringing")),s=>s.docChanges().forEach(c=>{
+  if(c.type=="added"&&Date.now()-(c.doc.data().createdAt?.toMillis?.()||Date.now())<45000)incoming(c.doc.id,c.doc.data())}));
+ render()}
+
+/* ---------- TABS ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+function render(){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
+ const p=$("#panel");p.replaceChildren();
+ ({chats:renderChats,friends:renderFriends,discover:renderDiscover,status:renderStatus,profile:renderProfile})[tab](p)}
+
+function rowEl(name,sub,time,color,on,fn,act){
+ const r=el("div","row"+(on?" on":""));r.tabIndex=0;const a=el("div","av",ini(name));a.style.background=color;
+ const m=el("div","m");m.append(el("b","",name),el("span","",sub));r.append(a,m);if(time)r.append(el("time","",time));
+ act?.forEach(x=>r.append(x));r.onclick=fn;r.onkeydown=e=>e.key=="Enter"&&fn();return r}
+const mini=(t,fn,dis)=>{const b=el("button","mini",t);b.disabled=!!dis;b.onclick=e=>{e.stopPropagation();fn()};return b};
+
+/* friends */
+const addFriend=async u=>{await setDoc(doc(db,"friends",pairId(me.uid,u.uid)),{members:[me.uid,u.uid],from:me.uid,status:"pending",names:{[me.uid]:me.name,[u.uid]:u.name},ids:{[me.uid]:me.userId,[u.uid]:u.userId},createdAt:serverTimestamp()});toast("Friend request sent")};
+function userRow(u){
+ const f=S.friends.find(x=>x.id==pairId(me.uid,u.uid));let b;
+ if(!f)b=mini("Add",()=>addFriend(u));
+ else if(f.status=="accepted")b=mini("Friends ✓",()=>{},1);
+ else if(f.from==me.uid)b=mini("Requested",()=>{},1);
+ else b=mini("Accept",()=>updateDoc(doc(db,"friends",f.id),{status:"accepted"}));
+ return rowEl(u.name,"@"+u.userId+" · "+(u.showCity===false?"City hidden":u.city||""),"",colorOf(u.userId),0,()=>openDirect(u),[b])}
+function userSearch(p,ph){
+ const s=el("div","search"),q=el("input"),box=el("div");q.placeholder=ph;q.setAttribute("aria-label",ph);
+ q.oninput=async()=>{const v=q.value.trim().toLowerCase();box.replaceChildren();if(v.length<2)return;
+  const r=await getDocs(query(collection(db,"users"),where("userId",">=",v),where("userId","<=",v+"\uf8ff"),limit(10)));
+  const us=r.docs.filter(d=>d.id!=me.uid).map(d=>({uid:d.id,...d.data()})).filter(u=>u.discoverable!==false||u.userId==v);
+  box.append(el("div","lbl","People"));if(!us.length)box.append(el("div","empty","No user found with that ID."));us.forEach(u=>box.append(userRow(u)))};
+ s.append(q);p.append(s,box)}
+
+function renderChats(p){
+ userSearch(p,"Find people by User ID");
+ if(!S.chats.length)return p.append(el("div","empty","No chats yet. Find a friend by User ID or visit Discover."));
+ S.chats.forEach(c=>{const o=c.members.find(x=>x!=me.uid);
+  p.append(rowEl(c.names?.[o]||"User",c.last||"",hm(c.updatedAt),colorOf(c.ids?.[o]),active?.chatId==c.id,()=>openDirect({uid:o,name:c.names?.[o],userId:c.ids?.[o]}),(c.lastFrom&&c.lastFrom!=me.uid&&active?.chatId!=c.id&&(c.updatedAt?.toMillis?.()||0)>(+localStorage.getItem("lr_"+c.id)||0))?[el("span","dot")]:null))})}
+
+function renderFriends(p){
+ userSearch(p,"Add friend by User ID");
+ const req=S.friends.filter(f=>f.status=="pending"&&f.from!=me.uid),acc=S.friends.filter(f=>f.status=="accepted"),snt=S.friends.filter(f=>f.status=="pending"&&f.from==me.uid);
+ const who=f=>{const o=f.members.find(x=>x!=me.uid);return {uid:o,name:f.names?.[o],userId:f.ids?.[o]}};
+ if(req.length)p.append(el("div","lbl","Friend requests"));
+ req.forEach(f=>{const u=who(f);p.append(rowEl(u.name,"@"+u.userId,"",colorOf(u.userId),0,()=>{},[mini("Accept",()=>updateDoc(doc(db,"friends",f.id),{status:"accepted"})),mini("Decline",()=>deleteDoc(doc(db,"friends",f.id)))]))});
+ p.append(el("div","lbl","Friends ("+acc.length+")"));
+ if(!acc.length)p.append(el("div","empty","No friends yet."));
+ acc.forEach(f=>{const u=who(f);p.append(rowEl(u.name,"@"+u.userId,"",colorOf(u.userId),0,()=>openDirect(u),[mini("Remove",async()=>{if(await ask("Remove "+u.name+"?","",{confirm:1,msg:"They will no longer be in your friends list."}))deleteDoc(doc(db,"friends",f.id))})]))});
+ if(snt.length)p.append(el("div","lbl","Sent requests"));
+ snt.forEach(f=>{const u=who(f);p.append(rowEl(u.name,"@"+u.userId,"",colorOf(u.userId),0,()=>{},[mini("Cancel",()=>deleteDoc(doc(db,"friends",f.id)))]))})}
+
+async function renderDiscover(p){
+ const c=el("div","citycard");c.append(el("h3","",me.city+" Room"),el("p","","Public chat for everyone in "+me.city+"."));
+ const b=el("button","","Join room");b.onclick=()=>openChat({path:"cities/"+slug(me.city)+"/messages",title:me.city+" Room",sub:"Public city chat",group:true,color:"#0f7a73"});c.append(b);p.append(c);
+ const box=el("div");p.append(box);
+ if(Date.now()-dc.t>30000){box.append(el("div","empty","Loading…"));
+  try{const r=await getDocs(query(collection(db,"users"),where("discoverable","==",true),limit(100)));dc={t:Date.now(),u:r.docs.filter(d=>d.id!=me.uid).map(d=>({uid:d.id,...d.data()}))}}catch(e){box.replaceChildren(el("div","empty","Could not load people."));return}}
+ if(tab!="discover")return;box.replaceChildren();
+ const mc=(me.city||"").toLowerCase(),same=dc.u.filter(u=>u.showCity!==false&&(u.city||"").toLowerCase()==mc),other=dc.u.filter(u=>!same.includes(u));
+ box.append(el("div","lbl","Meet people in "+me.city));
+ if(!same.length)box.append(el("div","empty","No one from "+me.city+" yet. Invite your friends!"));
+ same.forEach(u=>box.append(userRow(u)));
+ box.append(el("div","lbl","People from other cities"));
+ if(!other.length)box.append(el("div","empty","Nobody here yet."));
+ other.forEach(u=>box.append(userRow(u)))}
+
+/* status */
+async function postStatus(o){const fr=me.statusFor!="everyone";
+ await addDoc(collection(db,"statuses"),{uid:me.uid,name:me.name,city:me.city,visibility:fr?"friends":"everyone",viewers:fr?S.friends.filter(f=>f.status=="accepted").map(f=>f.members.find(x=>x!=me.uid)):[],createdAt:serverTimestamp(),expiresAt:Date.now()+864e5,...o});toast("Status posted")}
+function renderStatus(p){
+ const m=el("div","citycard");m.append(el("h3","","My status"),el("p","","Visible to "+(me.statusFor=="everyone"?"everyone":"friends only")+" for 24 hours."));
+ const a=el("button","","Text"),b=el("button","","Photo / Video");b.style.marginLeft="8px";
+ a.onclick=async()=>{const t=await ask("New text status");if(t)await postStatus({type:"text",text:t,bg:colorOf(t)})};
+ b.onclick=()=>$("#sfile").click();m.append(a,b);p.append(m);
+ const ts=s=>s.createdAt?.seconds||Date.now()/1e3;
+ const live=S.statuses.filter(s=>s.expiresAt>Date.now()).sort((x,y)=>ts(x)-ts(y)),g={};
+ live.forEach(s=>(g[s.uid]??=[]).push(s));
+ const ids=Object.keys(g).sort((x,y)=>x==me.uid?-1:y==me.uid?1:ts(g[y].at(-1))-ts(g[x].at(-1)));
+ if(!ids.length)p.append(el("div","empty","No status updates yet."));
+ ids.forEach(u=>{const l=g[u],f=l[0];p.append(rowEl(u==me.uid?"You":f.name,l.length+" update"+(l.length>1?"s":"")+" · "+hm(l.at(-1).createdAt),"",colorOf(f.uid),0,()=>viewStatus(l)))})}
+function viewStatus(l,i=0){
+ const v=$("#viewer");clearTimeout(window._vt);v.replaceChildren();
+ if(i>=l.length)return v.classList.add("hide");
+ v.classList.remove("hide");const s=l[i];
+ const h=el("div","vh");h.append(el("b","",s.uid==me.uid?"You":s.name),el("span","",hm(s.createdAt)));
+ const x=el("button","","✕");x.onclick=e=>{e.stopPropagation();viewStatus(l,99)};h.append(x);
+ if(s.uid==me.uid){const d=el("button","","🗑");d.onclick=async e=>{e.stopPropagation();await deleteDoc(doc(db,"statuses",s.id));viewStatus(l,99)};h.append(d)}
+ const c=el("div","vc");
+ if(s.type=="text"){c.style.background=s.bg;c.append(el("p","",s.text))}
+ else if(s.type=="image"){const m=el("img");m.src=s.url;c.append(m)}
+ else{const m=el("video");m.src=s.url;m.autoplay=m.controls=m.playsInline=true;m.onclick=e=>e.stopPropagation();m.onended=()=>viewStatus(l,i+1);c.append(m)}
+ v.append(h,c);v.onclick=()=>viewStatus(l,i+1);
+ if(s.type!="video")window._vt=setTimeout(()=>viewStatus(l,i+1),6000)}
+$("#sfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const url=await upload(f);await postStatus({type:f.type.startsWith("video")?"video":"image",url})}catch(x){toast(x.message)}};
+
+/* profile & privacy */
+function renderProfile(p){
+ const d=el("div","prof");const a=el("div","av",ini(me.name));a.style.background=colorOf(me.userId);
+ d.append(a,el("h2","",me.name),el("p","","@"+me.userId+" · "+me.city));p.append(d);
+ const row=(l,sub,ctl)=>{const r=el("div","set");const t=el("div");t.append(el("b","",l),el("span","",sub));r.append(t,ctl);p.append(r)};
+ const tog=(l,sub,k)=>{const i=el("input");i.type="checkbox";i.checked=me[k]!==false;i.setAttribute("aria-label",l);i.onchange=()=>{saveMe({[k]:i.checked});dc.t=0};row(l,sub,i)};
+ const sel=(l,sub,k,o)=>{const s=el("select");o.forEach(([v,t])=>{const x=el("option","",t);x.value=v;s.append(x)});s.value=me[k];s.setAttribute("aria-label",l);s.onchange=()=>saveMe({[k]:s.value});row(l,sub,s)};
+ p.append(el("div","lbl","Privacy"));
+ tog("Show me in Discover","Others can find you in city and people lists.","discoverable");
+ tog("Show my city","If off, you won't appear in city sections.","showCity");
+ tog("Last seen & online","Let others see when you were active.","showLastSeen");
+ tog("Read receipts","Blue ticks when you read messages.","readReceipts");
+ sel("Who can message me","","whoCanMessage",[["everyone","Everyone"],["friends","Friends only"]]);
+ sel("Who can see my status","","statusFor",[["friends","Friends"],["everyone","Everyone"]]);
+ p.append(el("div","lbl","Account"));
+ const nb=el("button","mini","Enable");nb.onclick=async()=>{const r=await Notification.requestPermission();toast(r=="granted"?"Notifications on":"Notifications blocked")};
+ if("Notification"in window)row("Notifications","Alerts for messages and calls.",nb);
+ if(ip){const ib=el("button","mini","Install");ib.onclick=()=>{ip.prompt();ip=null;render()};row("Install Meetly","Add the app to your home screen.",ib)}
+ const en=el("button","mini","Edit");en.onclick=async()=>{const n=await ask("Your name",me.name);if(n){await saveMe({name:n});render()}};row("Name",me.name,en);
+ const ec=el("button","mini","Edit");ec.onclick=async()=>{const n=await ask("Your city",me.city);if(n){await saveMe({city:n});dc.t=0;render()}};row("City",me.city,ec);
+ const o=el("button","btn","Log out");o.style.cssText="margin:20px 16px;width:calc(100% - 32px);background:#d6336c";
+ o.onclick=()=>{unsubMsgs&&unsubMsgs();active=null;endCall();signOut(auth)};
+ p.append(o,el("p","by","Meetly · Made by Muhammad Khizr"))}
+
+/* ---------- CHAT ---------- */
+async function openDirect(u){
+ const s=await getDoc(doc(db,"users",u.uid)),o={...u,...(s.exists()?s.data():{}),uid:u.uid};
+ if(o.whoCanMessage=="friends"&&!isFriend(o.uid))return toast("@"+o.userId+" accepts messages from friends only. Send a friend request.");
+ const id=pairId(me.uid,o.uid);openChat({path:"chats/"+id+"/messages",chatId:id,title:o.name,sub:"@"+o.userId,color:colorOf(o.userId),other:o})}
+function openChat(c){
+ active=c;c.msgs=[];unsubMsgs&&unsubMsgs();unsubPres&&unsubPres();
+ $("#noChat").classList.add("hide");["#ch","#msgs","#comp"].forEach(s=>$(s).classList.remove("hide"));
+ $("#aCall").classList.toggle("hide",!c.other);$("#vCall").classList.toggle("hide",!c.other);
+ $("#chT").textContent=c.title;$("#chS").textContent=c.sub;const a=$("#chAv");a.textContent=ini(c.title);a.style.background=c.color;
+ $("#app").classList.add("open");
+ unsubMsgs=onSnapshot(query(collection(db,c.path),orderBy("createdAt"),limitToLast(150)),s=>{c.msgs=s.docs.map(d=>d.data());paint(true);markRead()},()=>toast("Can't load messages. Check Firestore rules."));
+ if(c.other)unsubPres=onSnapshot(doc(db,"users",c.other.uid),s=>{const d=s.data();if(!d)return;c.other={...c.other,...d};
+  const t=d.lastSeen?.toMillis?.()||0;$("#chS").textContent=d.showLastSeen===false?"@"+d.userId:(Date.now()-t<120000?"online":"last seen "+new Date(t).toLocaleString([],{dateStyle:"short",timeStyle:"short"}))})}
+function markRead(){const c=active;if(!c?.chatId||document.hidden)return;try{localStorage.setItem("lr_"+c.chatId,Date.now())}catch{}if(me.readReceipts===false)return;
+ if(S.chats.some(x=>x.id==c.chatId)&&c.msgs.some(m=>m.from!=me.uid))setDoc(doc(db,"chats",c.chatId),{reads:{[me.uid]:serverTimestamp()}},{merge:true})}
+document.addEventListener("visibilitychange",markRead);
+function bodyOf(x){const w=el("div");
+ if(x.type=="image"){const i=el("img");i.src=x.url;i.loading="lazy";i.alt="Photo";i.onclick=()=>window.open(x.url);w.append(i)}
+ else if(x.type=="video"){const v=el("video");v.src=x.url;v.controls=true;v.preload="metadata";v.playsInline=true;w.append(v)}
+ else if(x.type=="audio"){const a=el("audio");a.src=x.url;a.controls=true;w.append(a)}
+ else if(x.type=="file"){const a=el("a","","📎 "+x.fname);a.href=x.url;a.target="_blank";a.rel="noopener";w.append(a)}
+ else w.textContent=x.text;return w}
+function paint(force){
+ const c=active;if(!c)return;const m=$("#msgs");const near=force||m.scrollHeight-m.scrollTop-m.clientHeight<140;m.replaceChildren();
+ if(!c.msgs.length)m.append(el("div","none","Say hello 👋"));
+ const ch=S.chats.find(x=>x.id==c.chatId),rd=(c.other&&ch?.reads?.[c.other.uid]?.toMillis?.())||0;
+ let pd="";c.msgs.forEach(x=>{const dt=x.createdAt?.toDate?.();if(dt&&dt.toDateString()!=pd){pd=dt.toDateString();m.append(el("div","day",dayLbl(dt)))}const mine=x.from==me.uid,b=el("div","b"+(mine?" me":""));
+  if(c.group&&!mine)b.append(el("i","",x.name||"User"));
+  const t=el("small","",hm(x.createdAt));
+  if(mine&&c.chatId){const r=el("span","",(x.createdAt?.toMillis?.()||Infinity)<=rd?" ✓✓":" ✓");if(r.textContent==" ✓✓")r.style.color="#8fe3ff";t.append(r)}
+  b.append(bodyOf(x),t);m.append(b)});
+ if(near)m.scrollTop=m.scrollHeight}
+async function send(m){
+ const last=m.type=="text"?m.text:{image:"📷 Photo",video:"🎥 Video",audio:"🎤 Voice message",file:"📎 "+m.fname}[m.type];
+ if(active.chatId){const o=active.other;
+  await setDoc(doc(db,"chats",active.chatId),{members:[me.uid,o.uid],names:{[me.uid]:me.name,[o.uid]:o.name},ids:{[me.uid]:me.userId,[o.uid]:o.userId},last,lastFrom:me.uid,updatedAt:serverTimestamp()},{merge:true})}
+ await addDoc(collection(db,active.path),{from:me.uid,name:me.name,createdAt:serverTimestamp(),...m})}
+$("#back").onclick=()=>{$("#app").classList.remove("open");unsubMsgs&&unsubMsgs();unsubPres&&unsubPres();active=null;if(tab=="chats")render()};
+$("#comp").onsubmit=async e=>{e.preventDefault();const t=$("#txt").value.trim();if(!t||!active)return;$("#txt").value="";
+ try{await send({type:"text",text:t})}catch{toast("Message failed to send.")}};
+
+/* upload / attach / voice */
+function upload(file){return new Promise((res,rej)=>{
+ if(file.size>25*1048576)return rej(new Error("File too large (max 25 MB)"));
+ const r=ref(st,"media/"+me.uid+"/"+Date.now()+"_"+file.name.replace(/[^\w.\-]/g,"_")),t=uploadBytesResumable(r,file);
+ let u=$("#up");if(!u){u=el("div");u.id="toast";u.className="up";document.body.append(u)}
+ t.on("state_changed",s=>u.textContent="Uploading "+Math.round(s.bytesTransferred/s.totalBytes*100)+"%",e=>{u.remove();rej(new Error("Upload failed. Check that Firebase Storage is enabled and its rules are published."))},async()=>{u.remove();res(await getDownloadURL(r))})})}
+$("#attach").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!active)return;
+ try{const k=f.type.startsWith("image")?"image":f.type.startsWith("video")?"video":"file";await send({type:k,url:await upload(f),fname:f.name})}catch(x){toast(x.message)}};
+let rec=null,chunks=[];
+$("#mic").onclick=async()=>{
+ if(rec)return rec.stop();if(!active)return;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];const r=rec=new MediaRecorder(s),mt=r.mimeType||"audio/webm";
+  r.ondataavailable=e=>chunks.push(e.data);$("#mic").classList.add("rec");toast("Recording… tap again to send");
+  r.onstop=async()=>{s.getTracks().forEach(t=>t.stop());$("#mic").classList.remove("rec");rec=null;
+   try{const f=new File(chunks,"voice."+(mt.includes("mp4")?"m4a":"webm"),{type:mt});await send({type:"audio",url:await upload(f),fname:f.name})}catch(x){toast(x.message)}};
+  r.start()}catch{toast("Microphone permission needed.")}};
+
+/* ---------- CALLS (WebRTC, signalling via Firestore) ---------- */
+const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
+let pc=null,callId=null,localS=null,cu=[],ringU=null;
+const callUI=(on,t)=>{$("#call").classList.toggle("hide",!on);if(t)$("#callT").textContent=t};
+async function media(video){localS=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
+ $("#lv").srcObject=localS;$("#lv").classList.toggle("hide",!video);$("#cCam").classList.toggle("hide",!video)}
+function setupPc(id,mine){pc=new RTCPeerConnection(ICE);localS.getTracks().forEach(t=>pc.addTrack(t,localS));
+ pc.ontrack=e=>{$("#rv").srcObject=e.streams[0]};
+ pc.onicecandidate=e=>e.candidate&&addDoc(collection(db,"calls",id,mine),e.candidate.toJSON());
+ pc.onconnectionstatechange=()=>{if(pc?.connectionState=="connected")$("#callT").textContent="Connected";if(pc?.connectionState=="failed")endCall()}}
+const watchCand=(ref,name)=>cu.push(onSnapshot(collection(ref,name),s=>s.docChanges().forEach(c=>c.type=="added"&&pc?.addIceCandidate(c.doc.data()).catch(()=>{}))));
+async function startCall(video){
+ if(!active?.other)return;if(pc)return toast("Already in a call");
+ try{callUI(true,"Calling "+active.title+"…");await media(video);
+  const ref=doc(collection(db,"calls"));callId=ref.id;setupPc(ref.id,"callerCandidates");
+  const o=await pc.createOffer();await pc.setLocalDescription(o);
+  await setDoc(ref,{from:me.uid,fromName:me.name,to:active.other.uid,video,status:"ringing",offer:{type:o.type,sdp:o.sdp},createdAt:serverTimestamp()});
+  let got=false;cu.push(onSnapshot(ref,async s=>{const d=s.data();if(!d||!pc)return;
+   if(d.answer&&!got){got=true;await pc.setRemoteDescription(d.answer);watchCand(ref,"calleeCandidates")}
+   if(d.status=="ended"||d.status=="declined"){toast(d.status=="declined"?"Call declined":"Call ended");endCall(false)}}));
+  const id=ref.id;setTimeout(()=>{if(callId==id&&!got){toast("No answer");endCall()}},45000)
+ }catch{toast("Camera/microphone permission needed.");endCall()}}
+function incoming(id,d){
+ if(pc||ringU)return;$("#ring").classList.remove("hide");$("#ringT").textContent=d.fromName;$("#ringS").textContent="Incoming "+(d.video?"video":"voice")+" call";
+ const av=$("#ringAv");av.textContent=ini(d.fromName);av.style.background=colorOf(d.fromName);notify(d.fromName,"Incoming call");
+ const ref=doc(db,"calls",id),hide=()=>{$("#ring").classList.add("hide");ringU&&ringU();ringU=null};
+ ringU=onSnapshot(ref,s=>{if(s.data()?.status!="ringing")hide()});
+ $("#rNo").onclick=()=>{updateDoc(ref,{status:"declined"});hide()};
+ $("#rYes").onclick=async()=>{hide();callId=id;callUI(true,"Connecting…");
+  try{await media(d.video);setupPc(id,"calleeCandidates");await pc.setRemoteDescription(d.offer);
+   const a=await pc.createAnswer();await pc.setLocalDescription(a);
+   await updateDoc(ref,{answer:{type:a.type,sdp:a.sdp},status:"accepted"});watchCand(ref,"callerCandidates");
+   cu.push(onSnapshot(ref,s=>{if(s.data()?.status=="ended")endCall(false)}))}catch{toast("Could not join call.");endCall()}}}
+function endCall(push=true){
+ if(push&&callId)updateDoc(doc(db,"calls",callId),{status:"ended"}).catch(()=>{});
+ cu.forEach(f=>f());cu=[];pc&&pc.close();pc=null;localS?.getTracks().forEach(t=>t.stop());localS=null;callId=null;$("#rv").srcObject=null;callUI(false)}
+$("#aCall").onclick=()=>startCall(false);$("#vCall").onclick=()=>startCall(true);$("#cEnd").onclick=()=>endCall();
+$("#cMute").onclick=e=>{const t=localS?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?"🎙️":"🔇"}};
+$("#cCam").onclick=e=>{const t=localS?.getVideoTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?"📷":"🚫"}};
+
+/* ---------- PWA ---------- */
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
