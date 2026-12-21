@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Meetly – Meet Your City</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3b3a">
+<meta name="theme-color" content="#4338ca">
 <meta name="description" content="Meetly – Meet Your City. Messenger by Muhammad Khizar.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -199,6 +199,27 @@ nav button{height:48px;border-radius:99px}nav button.on{background:var(--glass)}
 .chips{flex-wrap:wrap;overflow:visible;flex:none;padding-top:4px}
 body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 svg{shape-rendering:geometricPrecision}
+/* modern indigo theme */
+:root{--ink:#1e1b4b;--pri:#5b4cf0;--pri2:#4338ca;--acc:#22c3ee;--bg:#f5f5fc;--sf:#fff;--tx:#17162b;--mu:#66647f;--bd:#e6e5f2;--their:#efeefa;--mine:linear-gradient(135deg,#7c3aed,#4f46e5);--page:#fbfbff;--glass:#5b4cf012}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0b16;--sf:#161527;--tx:#eeedfa;--mu:#a3a1c0;--bd:#2a2845;--their:#201e36;--pri:#a99bff;--page:linear-gradient(175deg,#1d1a3a,#0c0b16 60%);--glass:#a99bff18}}
+:root[data-theme=light]{--bg:#f5f5fc;--sf:#fff;--tx:#17162b;--mu:#66647f;--bd:#e6e5f2;--their:#efeefa;--pri:#5b4cf0;--page:#fbfbff;--glass:#5b4cf012}
+:root[data-theme=dark]{--bg:#0c0b16;--sf:#161527;--tx:#eeedfa;--mu:#a3a1c0;--bd:#2a2845;--their:#201e36;--pri:#a99bff;--page:linear-gradient(175deg,#1d1a3a,#0c0b16 60%);--glass:#a99bff18;--mine:linear-gradient(135deg,#7c3aed,#4f46e5)}
+#auth,#cfg{background:linear-gradient(160deg,#312e81,#0c0b16)}
+#auth{background:var(--bg)}
+.chips button.on,nav button.on{background:var(--pri);color:var(--sf);box-shadow:none}
+#fab{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff}
+.grp{margin:6px 12px;border-radius:18px;background:var(--sf);border:1px solid var(--bd);overflow:hidden}
+.grp button{display:flex;gap:12px;align-items:center;width:100%;padding:12px 14px;text-align:left}
+.grp button:hover{background:var(--glass)}
+.grp i{font-style:normal;width:36px;height:36px;border-radius:11px;background:var(--glass);display:grid;place-items:center}
+.grp b{display:block}.grp small{display:block;color:var(--mu)}.grp em{margin-left:auto;color:var(--mu);font-style:normal}
+.pv-list .row .m span{filter:blur(5px)}
+.pv-msg #msgs .b{filter:blur(6px)}.pv-msg #msgs .b:hover,.pv-msg #msgs .b:active{filter:none}
+.pv-copy #msgs{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.away #app{filter:blur(14px)}
+#lock{width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--bg);color:var(--tx)}
+#lock[open]{display:grid;place-content:center;gap:12px;text-align:center}
+#lock input{padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);text-align:center}
 </style>
 </head>
 <body>
@@ -357,7 +378,7 @@ const pairId=(a,b)=>[a,b].sort().join("_");
 const isFriend=u=>S.friends.some(f=>f.status=="accepted"&&f.members.includes(u));
 const saveMe=p=>{Object.assign(me,p);return setDoc(doc(db,"users",me.uid),p,{merge:true})};
 const refresh=t=>{if(tab==t&&document.activeElement?.tagName!="INPUT")render()};
-function notify(t,b){if(!document.hidden)return toast(t+": "+b);
+function notify(t,b){if(PV.quiet){t="Meetly";b="New notification"}if(!document.hidden)return toast(t+": "+b);
  if("Notification"in window&&Notification.permission=="granted")navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:"icon-192.png",tag:"meetly"}))}
 
 function boot(){
@@ -512,6 +533,26 @@ async function profile(u){
 $(".ch .who").onclick=$("#chAv").onclick=()=>active?.other&&profile(active.other);
 $(".ch .who").onkeydown=e=>e.key=="Enter"&&$(".ch .who").click();
 let page="";
+/* device privacy */
+const PV=(()=>{try{return JSON.parse(localStorage.getItem("pv"))||{}}catch{return{}}})();
+const setPV=(k,v)=>{PV[k]=v;try{localStorage.setItem("pv",JSON.stringify(PV))}catch{}applyPV()};
+const applyPV=()=>["list","msg","copy"].forEach(k=>document.documentElement.classList.toggle("pv-"+k,!!PV[k]));
+const away=v=>document.documentElement.classList.toggle("away",v&&!!PV.away);
+addEventListener("blur",()=>away(true));addEventListener("focus",()=>away(false));
+["copy","contextmenu"].forEach(n=>document.addEventListener(n,e=>{if(PV.copy&&e.target.closest?.("#msgs")||PV.copy&&n=="copy"&&active)e.preventDefault()}));
+const hashPin=async v=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)))].join(".");
+let locked=false;
+function lock(){if(!PV.pin||locked)return;locked=true;
+ const d=el("dialog"),i=el("input"),ok=el("button","btn","Unlock"),out=el("button","","Forgot PIN? Log out");
+ d.id="lock";i.type="password";i.inputMode="numeric";i.placeholder="Enter PIN";i.setAttribute("aria-label","PIN");
+ const done=()=>{locked=false;d.remove()};
+ ok.onclick=async()=>{if(await hashPin(i.value)==PV.pin)done();else{i.value="";toast("Wrong PIN")}};
+ i.onkeydown=e=>{if(e.key=="Enter")ok.onclick()};
+ out.onclick=async()=>{await signOut(auth);setPV("pin","");done()};
+ d.oncancel=e=>e.preventDefault();d.onclose=()=>{if(locked)d.showModal()};
+ d.append(el("h2","","🔒 Meetly is locked"),i,ok,out);document.body.append(d);d.showModal()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lock()});
+applyPV();setTimeout(lock);
 function renderProfile(p){
  const row=(l,sub,ctl)=>{const r=el("div","set");const t=el("div");t.append(el("b","",l),el("span","",sub));r.append(t,ctl);p.append(r)};
  const tog=(l,sub,k,def=true)=>{const i=el("input");i.type="checkbox";i.checked=me[k]??def;i.setAttribute("aria-label",l);i.onchange=()=>{saveMe({[k]:i.checked});dc.t=0};row(l,sub,i)};
@@ -522,13 +563,24 @@ function renderProfile(p){
   if(page=="edit"){edit("Name","name",me.name);edit("Bio","bio",me.bio);edit("City","city",me.city)}
   if(page=="privacy"){tog("Show me in search and Discover","People with your exact User ID can still find you.","discoverable");tog("Show my city","","showCity");tog("Open to meet","List me under Meet by City.","openToMeet",false);sel("Who can see my status","statusFor",[["friends","Friends"],["everyone","Everyone"]],me.statusFor)}
   if(page=="messages"){sel("Who can message me","whoCanMessage",[["everyone","Everyone"],["friends","Friends only"]],me.whoCanMessage);tog("Activity status","Show when you are online or last active.","showLastSeen");tog("Read receipts","Show Seen when you read messages.","readReceipts");edit("Hidden words (comma separated)","words",me.words)}
+  if(page=="secure"){const lt=(l,sub,k)=>{const i=el("input");i.type="checkbox";i.checked=!!PV[k];i.setAttribute("aria-label",l);i.onchange=()=>setPV(k,i.checked);row(l,sub,i)};
+   row("PIN lock",PV.pin?"On. Locks when you leave the app.":"Ask for a PIN to open Meetly.",mini(PV.pin?"Turn off":"Set PIN",async()=>{const v=await ask(PV.pin?"Enter current PIN":"New PIN (4 or more digits)");if(!v)return;
+    if(PV.pin){if(await hashPin(v)!=PV.pin)return toast("Wrong PIN");setPV("pin","")}else{if(!/^\d{4,}$/.test(v))return toast("Use 4 or more digits");setPV("pin",await hashPin(v))}render()}));
+   lt("Blur chat previews","Hide last message in the chat list.","list");
+   lt("Blur messages","Hover or hold a message to read it.","msg");
+   lt("Blur when away","Hide the app when the window loses focus.","away");
+   lt("Block copying","Stops copy and right-click in chats. Screenshots are still possible.","copy");
+   lt("Private notifications","Don’t show message text in alerts.","quiet");
+   lt("Hide typing","Others won’t see when you’re typing.","notype")}
   if(page=="blocked"){if(!me.blocked?.length)p.append(el("div","empty","You haven’t blocked anyone."));(me.blocked||[]).forEach(async u=>{const d=(await getDoc(doc(db,"users",u))).data()||{};p.append(rowEl(d.name||"User","@"+(d.userId||""),"",colorOf(u),0,()=>{},[mini("Unblock",()=>setBlock(u,false))]))})}
   return}
  const d=el("div","prof"),a=el("div","av",ini(me.name));a.style.background=colorOf(me.userId);
  const st=el("div","stats");st.append(el("b","",S.friends.filter(f=>f.status=="accepted").length+" friends"),el("b","",S.chats.length+" chats"));
  d.append(a,el("h2","",me.name),el("p","","@"+me.userId+" · "+me.city),el("div","",me.bio||""),st);p.append(d);
- p.append(el("div","lbl","Settings and privacy"));
- go("Edit profile","Name, bio, city","edit");go("Account privacy","Discover, city, status","privacy");go("Messages and activity","Requests, seen, hidden words","messages");go("Blocked",(me.blocked?.length||0)+" accounts","blocked");
+ const grp=(t,items)=>{const g=el("div","grp");items.forEach(([ic,l,sub,to])=>{const x=el("button"),m=el("span");m.append(el("b","",l),el("small","",sub));x.append(el("i","",ic),m,el("em","","›"));x.onclick=()=>{page=to;render()};g.append(x)});p.append(el("div","lbl",t),g)};
+ grp("Account",[["👤","Edit profile","Name, bio, city","edit"],["🌍","Account privacy","Discover, city, status","privacy"]]);
+ grp("Privacy and security",[["💬","Messages and activity","Seen, typing, hidden words","messages"],["🔒","App lock and screen privacy",PV.pin?"PIN lock is on":"PIN, blur, copy protection","secure"],["🚫","Blocked",(me.blocked?.length||0)+" accounts","blocked"]]);
+ p.append(el("div","lbl","App"));
  sel("Appearance","theme",[["","System"],["light","Light"],["dark","Dark"]],document.documentElement.dataset.theme||"",setTheme);
  if("Notification"in window)row("Notifications","Alerts for messages and calls.",mini("Enable",async()=>{const r=await Notification.requestPermission();toast(r=="granted"?"Notifications on":"Notifications blocked")}));
  if(ip)row("Install Meetly","Add to your home screen.",mini("Install",()=>{ip.prompt();ip=null;render()}));
@@ -654,7 +706,7 @@ $("#heart").onclick=()=>active&&send({type:"text",text:"❤️"}).catch(()=>toas
 $("#barX").onclick=()=>setReply(null);
 $("#cam").onclick=()=>{const f=$("#file");f.accept="image/*";f.setAttribute("capture","environment");f.click()};
 $("#txt").oninput=()=>{const v=$("#txt").value.trim();$("#comp").classList.toggle("typing",!!v);
- if(v&&chatDoc()&&!blocked(active.other)&&Date.now()-tyT>3000){tyT=Date.now();setDoc(doc(db,"chats",active.chatId),{typing:{[me.uid]:tyT}},{merge:true}).catch(()=>{})}};
+ if(v&&!PV.notype&&chatDoc()&&!blocked(active.other)&&Date.now()-tyT>3000){tyT=Date.now();setDoc(doc(db,"chats",active.chatId),{typing:{[me.uid]:tyT}},{merge:true}).catch(()=>{})}};
 async function send(m,c=active){
  if(!c)return;if(blocked(c.other))return toast("You can't message this account.");
  if(c.chatId){const h=S.chats.find(x=>x.id==c.chatId);if(h?.vanish)m={...m,vanish:true};if(!has("accepted",c.chatId))saveMe({accepted:[...(me.accepted||[]),c.chatId]})}if(reply&&c==active){m={...m,replyTo:reply};setReply(null)}
