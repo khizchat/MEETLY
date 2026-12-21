@@ -265,6 +265,33 @@ nav button.on{background:none;color:var(--pri)}
 .sheet>button{text-align:center;font-weight:600}
 .pv-media #msgs img:not(.shown),.pv-media #msgs video:not(.shown){filter:blur(18px)}
 .sw{margin-left:auto;width:40px;height:22px;border-radius:99px;background:var(--bd);position:relative;flex:none}.sw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff}.sw.on{background:var(--pri)}.sw.on:after{left:20px}
+
+/* iOS Messages skin */
+:root,:root[data-theme=light]{--pri:#007aff;--pri2:#0062cc;--acc:#007aff;--navy:#007aff;--mine:#007aff;--their:#e9e9eb;--bg:#f2f2f7;--sf:#fff;--page:#fff;--tx:#000;--mu:#8a8a8e;--bd:#d9d9de;--glass:#76768018}
+:root[data-theme=dark]{--pri:#0a84ff;--mine:#0a84ff;--their:#262628;--bg:#000;--sf:#1c1c1e;--page:#000;--tx:#fff;--mu:#8e8e93;--bd:#2c2c2e;--glass:#7676803d}
+body{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.2px}
+#side,#chat{background:var(--page)}
+.top{height:auto;min-height:calc(58px + env(safe-area-inset-top));border:0;align-items:flex-end;padding-bottom:6px}.top b,:root[data-theme=dark] .top b{font-size:34px;font-weight:700;color:var(--tx)}
+.kb{color:var(--pri)}.kb svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.search input{background:var(--glass);border-radius:11px;padding:8px 12px}
+.row,.row:hover,.row.on{margin:0;width:100%;border:0;border-radius:0;background:none;padding:8px 16px;position:relative}.row:active,.row.on{background:var(--glass)}
+.row:after{content:"";position:absolute;left:78px;right:0;bottom:0;border-bottom:.5px solid var(--bd)}.row .av{width:50px;height:50px}.row .m b{font-weight:600;font-size:17px}.row .m span{font-size:15px;color:var(--mu)}.row .dot{background:var(--pri)}
+nav{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-top:.5px solid var(--bd);background:color-mix(in srgb,var(--sf) 85%,transparent);backdrop-filter:blur(20px)}
+nav button,nav button.on{background:none;font-size:10px;color:var(--mu)}nav button.on{color:var(--pri)}
+.ch:not(.hide){display:grid;grid-template-columns:76px minmax(0,1fr) 76px;justify-items:center;row-gap:2px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;border-bottom:.5px solid var(--bd);background:var(--bg)}
+.ch .back{grid-area:1/1/3/2;justify-self:start;color:var(--pri);font-size:26px}#chAv{grid-area:1/2;width:44px;height:44px}.ch .who{grid-area:2/2;max-width:100%;text-align:center}.ch b{font-size:12px;font-weight:500;display:block}.ch .who span{font-size:10px}
+#aCall{grid-area:1/3/3/4;justify-self:start;color:var(--pri)}#info{grid-area:1/3/3/4;justify-self:end;color:var(--pri)}
+#msgs{background-image:none}
+#msgs .b{box-shadow:none;border-radius:19px;font-size:16px;line-height:21px;padding:7px 13px}#msgs .b:not(.me){background:var(--their);color:var(--tx);margin-left:34px}#msgs .b.me{background:var(--mine);color:#fff}
+#msgs .b:not(.nx):not(.rx):after{content:"";position:absolute;bottom:0;width:11px;height:15px;background:inherit}
+#msgs .b.me:not(.nx):not(.rx):after{right:-5px;clip-path:path("M0 0C1 9 4 13 11 15 6 16 2 15 0 13z")}
+#msgs .b:not(.me):not(.nx):not(.rx):after{left:-5px;clip-path:path("M11 0C10 9 7 13 0 15 5 16 9 15 11 13z")}
+.comp,.rb{margin:6px 8px calc(6px + env(safe-area-inset-bottom));background:none;border:0;border-radius:0;gap:2px}.comp input{background:none;border:1px solid var(--bd);border-radius:99px;padding:0 14px}
+#cam{background:var(--glass);color:var(--mu)}.comp .ib{color:var(--mu)}.send{color:var(--pri)}
+.grp,.set{background:var(--sf);border:0;border-radius:12px;margin:12px 16px}:root:not([data-theme=dark]) #panel .grp{box-shadow:0 0 0 .5px var(--bd)}.grp button{border-bottom:.5px solid var(--bd)}.grp i{border-radius:8px}
+.sheet{border-radius:14px 14px 0 0;background:var(--bg)}.sheet>button{background:var(--sf);color:var(--pri);border-radius:12px;font-weight:400;font-size:17px}
+dialog#dlg{border:0;border-radius:14px}.btn,#auth .btn,#wel .go{border-radius:12px}
+#wel,#auth{background:var(--sf);color:var(--tx)}#wel .si{color:var(--pri)}.sw.on{background:#34c759}
 </style>
 </head>
 <body>
@@ -873,13 +900,8 @@ q('#auth').append(w);
 w.querySelector('.go').onclick=()=>{q('#tSign').click();w.remove()};w.querySelector('.si').onclick=()=>{q('#tLogin').click();w.remove()};
 const eye=mk('<button type="button" id="eye">Show password</button>');q('#pw').after(eye);
 eye.onclick=()=>{const p=q('#pw'),s=p.type=='password';p.type=s?'text':'password';eye.textContent=s?'Hide password':'Show password'};
-const top=q('#side .top'),m=mk('<button class="kb" aria-label="Menu">☰</button>'),se=mk('<button class="kb" aria-label="Search">🔍</button>'),ad=mk('<button class="kb" aria-label="New chat or group">⋮</button>');
-top.append(se,ad);ad.onclick=()=>q('#fab').click();
-se.onclick=()=>{let i=q('#panel .search input');if(!i){nav('discover');i=q('#panel .search input')}i&&i.focus()};
-const c=mk('<div id="kchips"><button data-k="chats">Chats</button><button data-k="friends">People</button><button data-k="discover">Cities</button></div>');top.after(c);
-c.onclick=e=>e.target.dataset.k&&nav(e.target.dataset.k);
-const sync=()=>{const t=q('nav button.on')?.dataset.t;c.style.display=['chats','friends','discover'].includes(t)?'':'none';for(const b of c.children)b.classList.toggle('on',b.dataset.k==t)};
-new MutationObserver(sync).observe(q('nav'),{subtree:true,attributes:true});sync();
+const top=q('#side .top'),ad=mk('<button class="kb" aria-label="New chat or group"><svg viewBox="0 0 24 24"><path d="M11 5H5v14h14v-6M17 4l3 3-9 9H8v-3z"/></svg></button>');
+top.append(ad);ad.onclick=()=>q('#fab').click();
 })();
 </script>
 </body>
