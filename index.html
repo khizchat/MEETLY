@@ -193,20 +193,7 @@ nav{min-height:56px}nav button{height:56px;padding:0;justify-content:center;font
  </div>
 </section>
 
-<section id="cfg" class="hide"><div class="card wide">
- <div class="brand"><img src="icon-192.png" alt=""><h1>Connect Meetly</h1><p>One-time Firebase setup</p></div>
- <ol class="st">
-  <li>Open <b>console.firebase.google.com</b> and create a project.</li>
-  <li><b>Build → Authentication</b> → Get started → Sign-in method → enable <b>Email/Password</b>.</li>
-  <li><b>Build → Firestore Database</b> → Create database → Rules tab → paste <b>firestore.rules</b> → Publish.</li>
-  <li><b>Build → Storage</b> → Get started → Rules tab → paste <b>storage.rules</b> → Publish.</li>
-  <li><b>Project settings → Your apps → Web (&lt;/&gt;)</b> → copy <b>firebaseConfig</b> and paste it here.</li>
- </ol>
- <textarea id="cfgTxt" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." };' aria-label="Firebase config"></textarea>
- <div class="err" id="cfgErr"></div>
- <button class="btn" id="cfgGo" style="margin-top:6px">Save and start Meetly</button>
- <p class="by">This saves the keys on this device. To share the app with others, paste the same keys into <b>firebaseConfig</b> in index.html and host it.</p>
-</div></section>
+
 <div id="app" class="hide">
  <aside id="side">
   <div class="top"><img src="icon-192.png" alt=""><div><b>Meetly</b><small>Meet Your City</small></div></div>
@@ -230,37 +217,69 @@ nav{min-height:56px}nav button{height:56px;padding:0;justify-content:center;font
 <div id="ring" class="ov ringbox hide"><div class="av" id="ringAv"></div><h2 id="ringT"></h2><p id="ringS"></p><div class="cb"><button id="rNo" class="end" aria-label="Decline">✖</button><button id="rYes" class="ok" aria-label="Answer">✔</button></div></div>
 <div id="viewer" class="ov hide"></div>
 <script type="module">
-
-/* ====== 1) APNI FIREBASE KEYS YAHAN PASTE KAREIN ====== */
-const firebaseConfig={
-  apiKey:"AIzaSyBQoHrisObmqnIXq3sdw0ezfyHXXriRif0",
-  authDomain:"meetly-5fca0.firebaseapp.com",
-  projectId:"meetly-5fca0",
-  storageBucket:"meetly-5fca0.firebasestorage.app",
-  messagingSenderId:"703469452502",
-  appId:"1:703469452502:web:0afcce26013f3687be9d77"
-};
-/* ======================================================= */
-
+/* ====== APNI SUPABASE KEYS YAHAN PASTE KAREIN ====== */
+const SUPABASE_URL="https://dzzunxxgnehbhqxxapit.supabase.co";
+const SUPABASE_KEY="sb_publishable_9eCqWGU4WcEi-hIhNNmuaA_NIrtAtop";
+/* =================================================== */
 const $=s=>document.querySelector(s);
 const setTheme=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem("meetly_theme",t)}catch{}};
 try{setTheme(localStorage.getItem("meetly_theme")||"")}catch{}
-const saved=(()=>{try{return JSON.parse(localStorage.getItem("meetly_fb"))}catch{return null}})();
-const cfg=firebaseConfig.apiKey.startsWith("YOUR_")?saved:firebaseConfig;
-if(!cfg?.apiKey){
- document.querySelector("#splash").classList.add("hide");document.querySelector("#cfg").classList.remove("hide");
- document.querySelector("#cfgGo").onclick=()=>{const t=document.querySelector("#cfgTxt").value,o={};
-  for(const m of t.matchAll(/["']?(\w+)["']?\s*:\s*["']([^"']*)["']/g))o[m[1]]=m[2];
-  if(!o.apiKey||!o.projectId)return document.querySelector("#cfgErr").textContent="Config not recognised. Paste the full firebaseConfig from Firebase Console.";
-  localStorage.setItem("meetly_fb",JSON.stringify(o));location.reload()};
- await new Promise(()=>{})}
-const G="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-let FB;try{FB=Object.assign({},...await Promise.all(["app","auth","firestore","storage"].map(n=>import(G+n+".js"))))}
-catch(e){document.querySelector("#splash").innerHTML="<b>No connection</b><small>Could not load Firebase. Check your internet and reload.</small>";await new Promise(()=>{})}
-const {initializeApp,getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,getFirestore,doc,setDoc,getDoc,collection,query,where,orderBy,limit,limitToLast,onSnapshot,addDoc,getDocs,serverTimestamp,updateDoc,deleteDoc,getStorage,ref,uploadBytesResumable,getDownloadURL}=FB;
+const stop=async m=>{$("#splash").innerHTML="";const b=document.createElement("b");b.textContent=m;$("#splash").append(b);await new Promise(()=>{})};
+if(!SUPABASE_URL.startsWith("https://"))await stop("Add Supabase keys in index.html");
+let sb;try{sb=(await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm")).createClient(SUPABASE_URL,SUPABASE_KEY)}catch{await stop("No connection. Reload.")}
+
+const auth={},db={},st={};
+const fbErr=(e,code)=>Object.assign(new Error(e.message),{code:code||(e.code=="42501"?"permission-denied":e.code)});
+const authErr=e=>fbErr(e,/already/i.test(e.message)?"auth/email-already-in-use":/invalid login/i.test(e.message)?"auth/invalid-credential":/password/i.test(e.message)?"auth/weak-password":e.code);
+const signIn=async(a,email,password)=>{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw authErr(error)};
+const signUp=async(a,email,password)=>{const{data,error}=await sb.auth.signUp({email,password});if(error)throw authErr(error);
+ if(!data.session)throw fbErr({message:"confirm"},"auth/confirm-on");return{user:{uid:data.user.id,email}}};
+const signOut=()=>sb.auth.signOut();
+const onAuth=(a,cb)=>{let last;sb.auth.onAuthStateChange((ev,s)=>{const id=s?.user?.id||null;if(id===last)return;last=id;setTimeout(()=>cb(id?{uid:id,email:s.user.email}:null),0)})};
+
+const stamp=t=>({__t:t,seconds:Math.floor(t/1000),toMillis:()=>t,toDate:()=>new Date(t)});
+const revive=v=>Array.isArray(v)?v.map(revive):v&&typeof v=="object"?("__t" in v?stamp(v.__t):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,revive(x)]))):v;
+const serverTimestamp=()=>({__t:Date.now()});
+const join=(base,parts)=>[base?.path,...parts].filter(Boolean).join("/");
+const newId=()=>crypto.randomUUID();
+const collection=(base,...p)=>({path:join(base,p)});
+const doc=(base,...p)=>({path:p.length?join(base,p):base.path+"/"+newId()});
+const where=(f,op,v)=>({w:[f,op,v]}),orderBy=f=>({o:f}),limit=n=>({n}),limitToLast=n=>({n,desc:true});
+const query=(c,...m)=>({path:c.path,m});
+const put=async(r,data,merge)=>{const{error}=await sb.rpc("put_doc",{p_path:r.path,p_data:data,p_merge:!!merge});if(error)throw fbErr(error)};
+const setDoc=(r,d,o)=>put(r,d,o?.merge),updateDoc=(r,d)=>put(r,d,true);
+const addDoc=async(c,d)=>{const r=doc(c);await put(r,d,false);return r};
+const deleteDoc=async r=>{const{data,error}=await sb.from("docs").delete().eq("path",r.path).select("path");if(error)throw fbErr(error);if(!data.length)throw fbErr({message:"denied"},"permission-denied")};
+const snapDoc=(path,d)=>({id:path.split("/").pop(),exists:()=>!!d,data:()=>d?revive(d):undefined,metadata:{hasPendingWrites:false}});
+const getDoc=async r=>{const{data,error}=await sb.from("docs").select("data").eq("path",r.path).maybeSingle();if(error)throw fbErr(error);return snapDoc(r.path,data?.data)};
+async function rows(q){let x=sb.from("docs").select("path,data").eq("parent",q.path),desc=false,order;
+ for(const m of q.m||[]){if(m.w){const[f,op,v]=m.w,k="data->>"+f;
+   x=op=="array-contains"?x.filter("data->"+f,"cs",JSON.stringify([v])):op==">="?x.gte(k,v):op=="<="?x.lte(k,v):x.eq(k,v)}
+  if(m.o)order="data->"+m.o+"->__t";if(m.n){x=x.limit(m.n);desc=!!m.desc}}
+ if(order)x=x.order(order,{ascending:!desc});const{data,error}=await x;if(error)throw fbErr(error);return desc?data.reverse():data}
+const getDocs=async q=>({docs:(await rows(q)).map(r=>snapDoc(r.path,r.data))});
+function onSnapshot(t,cb,err){const single=t.path.split("/").length%2==0;let prev=new Map(),first=true,dead=false,busy=false,again=false,timer;
+ const load=async()=>{if(dead)return;if(busy){again=true;return}busy=true;
+  try{const list=single?(await sb.from("docs").select("path,data").eq("path",t.path).throwOnError()).data:await rows(t);
+   const next=new Map(list.map(r=>[r.path,JSON.stringify(r.data)])),ch=[];
+   list.forEach(r=>{if(prev.get(r.path)!==next.get(r.path))ch.push({type:prev.has(r.path)?"modified":"added",doc:snapDoc(r.path,r.data)})});
+   prev.forEach((v,p)=>{if(!next.has(p))ch.push({type:"removed",doc:snapDoc(p,JSON.parse(v))})});
+   prev=next;if(!dead&&(first||ch.length)){first=false;cb(single?snapDoc(t.path,list[0]?.data):{docs:list.map(r=>snapDoc(r.path,r.data)),docChanges:()=>ch})}
+  }catch(e){err?.(e)}busy=false;if(again){again=false;load()}};
+ const soon=()=>{clearTimeout(timer);timer=setTimeout(load,120)};
+ const f={schema:"public",table:"docs",filter:(single?"path":"parent")+"=eq."+t.path};
+ const channel=sb.channel(newId()).on("postgres_changes",{...f,event:"INSERT"},soon).on("postgres_changes",{...f,event:"UPDATE"},soon)
+  .on("postgres_changes",{event:"DELETE",schema:"public",table:"docs"},p=>prev.has(p.old.path)&&soon()).subscribe(s=>s=="SUBSCRIBED"&&soon());
+ const poll=setInterval(load,15000);load();
+ return()=>{dead=true;clearInterval(poll);clearTimeout(timer);sb.removeChannel(channel)}}
+
+const ref=(s,path)=>({path});
+const uploadBytesResumable=(r,file)=>({on:(e,progress,fail,done)=>{progress({bytesTransferred:0,totalBytes:1});
+ sb.storage.from("media").upload(r.path.replace(/^media\//,""),file,{contentType:file.type}).then(({error})=>error?fail({code:error.message}):done(),x=>fail({code:x.message}))}});
+const getDownloadURL=async r=>sb.storage.from("media").getPublicUrl(r.path.replace(/^media\//,"")).data.publicUrl;
 const DEF={discoverable:true,showCity:true,showLastSeen:true,readReceipts:true,whoCanMessage:"everyone",statusFor:"friends"};
-let auth,db,st;
-{const app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);st=getStorage(app)}
+
+
 
 let me=null,tab="chats",chats=[],active=null,unsubChats=null,unsubMsgs=null,mode="login",results=[];
 const colors=["#0f7a73","#e8590c","#7048e8","#d6336c","#1c7ed6","#2f9e44","#c92a2a"];
@@ -277,7 +296,7 @@ function setMode(m){mode=m;$("#tLogin").classList.toggle("on",m=="login");$("#tS
  $("#go").textContent=m=="login"?"Login":"Create account";$("#err").textContent="";
 }
 $("#tLogin").onclick=()=>setMode("login");$("#tSign").onclick=()=>setMode("sign");
-const errMsg=c=>({"auth/invalid-credential":"Wrong User ID or password.","auth/email-already-in-use":"This User ID is already taken.","auth/weak-password":"Password must be at least 6 characters.","auth/network-request-failed":"No internet connection.","auth/operation-not-allowed":"Enable Email/Password in Firebase Authentication.","permission-denied":"Firestore rules are not published yet.","auth/configuration-not-found":"Authentication is not set up in Firebase.","auth/api-key-not-valid.-please-pass-a-valid-api-key.":"Firebase API key is wrong."}[c]||"Something went wrong. Try again.");
+const errMsg=c=>({"auth/confirm-on":"Turn off Confirm email in Supabase.","auth/invalid-credential":"Wrong User ID or password.","auth/email-already-in-use":"This User ID is already taken.","auth/weak-password":"Password must be at least 6 characters.","auth/network-request-failed":"No internet connection.","auth/operation-not-allowed":"Enable Email/Password in Firebase Authentication.","permission-denied":"Run the Supabase SQL file first.","auth/configuration-not-found":"Authentication is not set up in Firebase.","auth/api-key-not-valid.-please-pass-a-valid-api-key.":"Firebase API key is wrong."}[c]||"Something went wrong. Try again.");
 $("#go").onclick=async()=>{
  const id=$("#uid").value.trim().toLowerCase(),pw=$("#pw").value,e=$("#err");e.textContent="";
  if(!/^[a-z0-9_]{3,20}$/.test(id))return e.textContent="User ID: 3–20 letters, numbers or _ only.";
@@ -287,15 +306,15 @@ $("#go").onclick=async()=>{
  $("#go").disabled=true;
  try{
   const email=id+"@meetly.app";
-  if(mode=="login")await signInWithEmailAndPassword(auth,email,pw);
-  else{window._signing=true;const c=await createUserWithEmailAndPassword(auth,email,pw);
+  if(mode=="login")await signIn(auth,email,pw);
+  else{window._signing=true;const c=await signUp(auth,email,pw);
    me={uid:c.user.uid,userId:id,name,city,...DEF};
    await setDoc(doc(db,"users",c.user.uid),{userId:id,name,city,...DEF,createdAt:serverTimestamp()});window._signing=false;boot()}
  }catch(x){window._signing=false;e.textContent=errMsg(x.code)}
  $("#go").disabled=false};
 [$("#uid"),$("#pw"),$("#name"),$("#city")].forEach(i=>i.addEventListener("keydown",e=>e.key=="Enter"&&$("#go").click()));
 
-onAuthStateChanged(auth,async u=>{
+onAuth(auth,async u=>{
  if(!u){hideSplash();me=null;unsubChats&&unsubChats();S.unsubs.forEach(f=>f());S.unsubs=[];endCall(false);$("#app").classList.add("hide");$("#auth").classList.remove("hide");return}
  if(window._signing)return;
  const s=await getDoc(doc(db,"users",u.uid));
@@ -494,7 +513,7 @@ function openChat(c){
  $("#aCall").classList.toggle("hide",!c.other);$("#vCall").classList.toggle("hide",!c.other);
  $("#chT").textContent=c.title;$("#chS").textContent=c.sub;const a=$("#chAv");a.textContent=ini(c.title);a.style.background=c.color;
  $("#app").classList.add("open");
- unsubMsgs=onSnapshot(query(collection(db,c.path),orderBy("createdAt"),limitToLast(150)),s=>{c.msgs=s.docs.map(d=>({id:d.id,...d.data()}));paint(true);markRead()},()=>toast("Can't load messages. Check Firestore rules."));
+ unsubMsgs=onSnapshot(query(collection(db,c.path),orderBy("createdAt"),limitToLast(150)),s=>{c.msgs=s.docs.map(d=>({id:d.id,...d.data()}));paint(true);markRead()},()=>toast("Can't load messages. Check Supabase setup."));
  if(c.other)unsubPres=onSnapshot(doc(db,"users",c.other.uid),s=>{const d=s.data();if(!d)return;c.other={...c.other,...d};
   if((d.blocked||[]).includes(me.uid)){$("#chS").textContent="@"+d.userId;$("#chAv").classList.remove("live");return}
   $("#chAv").classList.toggle("live",d.showLastSeen!==false&&Date.now()-(d.lastSeen?.toMillis?.()||0)<120000);
@@ -532,7 +551,7 @@ function forward(x){const l=S.chats.filter(h=>!isReq(h)).map(h=>{const u=h.membe
   await send(m,{chatId:h.id,path:"chats/"+h.id+"/messages",other});toast("Sent")})});
  sheet(el("h3","","Forward to"),...(l.length?l:[el("p","","No chats yet.")]))}
 const chatDoc=()=>S.chats.find(x=>x.id==active?.chatId);
-const fail=()=>toast("Not allowed. Check your Firestore rules.");
+const fail=()=>toast("Not allowed. Check your Supabase policies.");
 function paint(force){
  const c=active;if(!c)return;const m=$("#msgs"),ch=chatDoc(),rd=ch?.reads?.[c.other?.uid]?.toMillis?.()||0,typing=Date.now()-(ch?.typing?.[c.other?.uid]||0)<5000;
  const key=JSON.stringify([c.msgs.map(x=>[x.id,!!x.createdAt,ch?.rx?.[x.id],x.text]),rd,typing,me.hidden?.[c.chatId]]);
@@ -613,7 +632,7 @@ function upload(file){return new Promise((res,rej)=>{
  if(file.size>25*1048576)return rej(new Error("File too large (max 25 MB)"));
  const r=ref(st,"media/"+me.uid+"/"+Date.now()+"_"+file.name.replace(/[^\w.\-]/g,"_")),t=uploadBytesResumable(r,file);
  let u=$("#up");if(!u){u=el("div");u.id="toast";u.className="up";document.body.append(u)}
- t.on("state_changed",s=>u.textContent="Uploading "+Math.round(s.bytesTransferred/s.totalBytes*100)+"%",e=>{u.remove();rej(new Error("Upload failed ("+e.code+"). Check Firebase Storage plan and rules."))},async()=>{u.remove();res(await getDownloadURL(r))})})}
+ t.on("state_changed",s=>u.textContent="Uploading "+Math.round(s.bytesTransferred/s.totalBytes*100)+"%",e=>{u.remove();rej(new Error("Upload failed ("+e.code+"). Check Supabase Storage setup."))},async()=>{u.remove();res(await getDownloadURL(r))})})}
 $("#attach").onclick=()=>{const f=$("#file");f.accept="";f.removeAttribute("capture");f.click()};
 $("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";const c=active;if(!f||!c)return;
  try{const k=f.type.startsWith("image")?"image":f.type.startsWith("video")?"video":"file";await send({type:k,url:await upload(f),fname:f.name},c)}catch(x){toast(x.message)}};
