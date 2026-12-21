@@ -250,6 +250,21 @@ nav button.on{background:none;color:var(--pri)}
 #call,#ring{background:radial-gradient(circle at 50% 25%,#263555,#0a1020 70%);color:#fff}#ringAv{width:130px;height:130px;box-shadow:0 0 0 3px #ffb400,0 0 30px #ffb400}
 .cb button{border-radius:50%;width:58px;height:58px}#cEnd,#rNo{background:#ef2b3a}
 .set,.grp{background:var(--sf);border:1px solid var(--bd)}
+
+#fab{display:none}#side .kb{background:none}
+#msgs .b{box-shadow:0 1px 2px #0b3b3a1f}#msgs .b:not(.me){background:var(--sf)}.b small{display:block;font-size:10.5px;opacity:.65;text-align:right;line-height:14px}
+.comp .ib{color:var(--pri)}
+.vm{display:flex;align-items:center;gap:8px;min-width:230px}.vp{width:36px;height:36px;border-radius:50%;background:var(--pri);color:#fff;flex:none}.me .vp{background:#fff;color:#0f7a73}
+.wv{display:flex;align-items:center;gap:2px;flex:1;height:30px;overflow:hidden}.wv i{width:3px;flex:none;border-radius:3px;background:currentColor;opacity:.35}.wv i.on{opacity:1}
+.vt,.vs{font-size:11px}.vs{border:1px solid currentColor;border-radius:99px;padding:1px 6px}
+.rb{display:flex;align-items:center;gap:10px;margin:8px 12px calc(8px + env(safe-area-inset-bottom));padding:6px 8px;min-height:50px;border-radius:99px;background:var(--their);color:var(--pri)}
+.rd,.rs{width:40px;height:40px;border-radius:50%;flex:none}.rs{background:var(--pri);color:#fff}
+.rb .dot{width:10px;height:10px;border-radius:50%;background:#e5252a;animation:bl 1s infinite alternate}@keyframes bl{to{opacity:.2}}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--bd);border-top-color:var(--pri);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.prof{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}.prof .av{width:104px;height:104px;font-size:40px;margin:0 auto;box-shadow:0 0 0 3px var(--sf),0 0 0 5px #ffb400}.prof h2,.prof p{margin:0}
+.sheet>button{text-align:center;font-weight:600}
+.pv-media #msgs img:not(.shown),.pv-media #msgs video:not(.shown){filter:blur(18px)}
+.sw{margin-left:auto;width:40px;height:22px;border-radius:99px;background:var(--bd);position:relative;flex:none}.sw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff}.sw.on{background:var(--pri)}.sw.on:after{left:20px}
 </style>
 </head>
 <body>
@@ -810,6 +825,44 @@ $("#cCam").onclick=e=>{const t=localS?.getVideoTracks()[0];if(t){t.enabled=!t.en
 
 /* ---------- PWA ---------- */
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+
+/* voice + extra privacy */
+(()=>{const fmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0"),players=new Map();
+const player=x=>{if(players.has(x.url))return players.get(x.url);const w=el("div","vm"),a=new Audio(x.url),pb=el("button","vp","▶"),wave=el("div","wv"),t=el("span","vt"),sp=el("button","vs","1×");
+ const len=+((x.fname||"").match(/_(\d+)\./)||[])[1]||0;let h=7;const bars=[...Array(30)].map((_,i)=>{h=(h*31+x.url.charCodeAt(i*3%x.url.length))%97;const e=el("i");e.style.height=5+h%20+"px";wave.append(e);return e});
+ pb.type=sp.type="button";a.preload="none";t.textContent=fmt(len);
+ const dur=()=>isFinite(a.duration)&&a.duration?a.duration:len||1;
+ pb.onclick=()=>{if(a.paused){players.forEach(n=>n.a.pause());a.play().catch(()=>toast("Could not play"))}else a.pause()};
+ a.onplay=()=>pb.textContent="❚❚";a.onpause=()=>pb.textContent="▶";
+ a.ontimeupdate=()=>{bars.forEach((b,i)=>b.classList.toggle("on",i/30<a.currentTime/dur()));t.textContent=fmt(a.currentTime)};
+ wave.onclick=e=>{const r=wave.getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*dur()};
+ sp.onclick=()=>{a.playbackRate=a.playbackRate==1?1.5:a.playbackRate==1.5?2:1;sp.textContent=a.playbackRate+"×"};
+ w.append(pb,wave,t,sp);w.a=a;players.set(x.url,w);return w};
+const _body=bodyOf;bodyOf=x=>{if(x.type!="audio")return _body(x);const w=el("div");w.append(player(x));return w};
+let busy=false;
+$("#mic").onclick=async()=>{if(busy)return;busy=true;const c=active;let s,r,ac;
+ try{s=await navigator.mediaDevices.getUserMedia({audio:true});r=new MediaRecorder(s)}catch{busy=false;s?.getTracks().forEach(t=>t.stop());return toast("Microphone not available")}
+ const bar=el("div","rb"),del=el("button","rd","🗑"),tm=el("span","","0:00"),wv=el("div","wv live"),ok=el("button","rs","➤"),ch=[],t0=Date.now();
+ bar.append(del,el("b","dot"),tm,wv,ok);$("#comp").before(bar);$("#comp").style.display="none";
+ let an,data;try{ac=new AudioContext();an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(s).connect(an);data=new Uint8Array(an.fftSize)}catch{}
+ const iv=setInterval(()=>{tm.textContent=fmt((Date.now()-t0)/1000);if(active!==c)return stop(false);const e=el("i");let v=0;if(an){an.getByteTimeDomainData(data);v=Math.max(...data)-128}e.style.height=Math.max(4,Math.min(28,v/2))+"px";e.className="on";wv.append(e);if(wv.children.length>32)wv.firstChild.remove()},100);
+ let keep=false;const stop=k=>{keep=k;clearInterval(iv);if(r.state!="inactive")r.stop()};
+ del.onclick=()=>stop(false);ok.onclick=()=>stop(true);
+ r.ondataavailable=e=>ch.push(e.data);
+ r.onstop=async()=>{s.getTracks().forEach(t=>t.stop());ac?.close();
+  if(keep){bar.replaceChildren(el("b","spin"),el("span","","Sending voice message…"));
+   try{const type=(ch[0]?.type||"audio/webm").split(";")[0],n="voice_"+Math.max(1,Math.round((Date.now()-t0)/1000))+"."+(type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm");
+    await send({type:"audio",url:await upload(new File(ch,n,{type})),fname:n},c)}catch(e){toast(e.message)}}
+  bar.remove();$("#comp").style.display="";busy=false};
+ r.start()};
+/* remove photo metadata (location) before upload */
+const _up=upload;upload=async f=>{if(PV.exif!==false&&f.type=="image/jpeg"){try{const m=await createImageBitmap(f),k=document.createElement("canvas");k.width=m.width;k.height=m.height;k.getContext("2d").drawImage(m,0,0);const b=await new Promise(y=>k.toBlob(y,"image/jpeg",.9));if(b)f=new File([b],f.name,{type:"image/jpeg"})}catch{}}return _up(f)};
+const blurSet=()=>document.documentElement.classList.toggle("pv-media",!!PV.media);blurSet();
+$("#msgs").addEventListener("click",e=>{const m=e.target.closest("img,video");if(PV.media&&m&&!m.classList.contains("shown")){m.classList.add("shown");e.stopPropagation();e.preventDefault()}},true);
+let idle;const arm=()=>{clearTimeout(idle);if(PV.idle&&PV.pin)idle=setTimeout(lock,60000)};["pointerdown","keydown"].forEach(n=>addEventListener(n,arm));arm();
+const _rp=renderProfile;renderProfile=p=>{_rp(p);if(page)return;const g=el("div","grp");
+ [["media","🖼️","Blur photos and videos","Tap to reveal",!!PV.media],["exif","📍","Remove photo location","Strips hidden data from JPEG photos",PV.exif!==false],["idle","⏱️","Auto-lock after 1 minute",PV.pin?"Uses your PIN":"Set a PIN first",!!PV.idle]].forEach(([k,i,n,d,v])=>{const b=el("button"),t=el("span"),sw=el("em","sw"+(v?" on":""));t.append(el("b","",n),el("small","",d));b.type="button";b.append(el("i","",i),t,sw);b.onclick=()=>{setPV(k,!v);blurSet();arm();render()};g.append(b)});p.append(g)};
+})();
 </script>
 
 <script>
@@ -820,15 +873,13 @@ q('#auth').append(w);
 w.querySelector('.go').onclick=()=>{q('#tSign').click();w.remove()};w.querySelector('.si').onclick=()=>{q('#tLogin').click();w.remove()};
 const eye=mk('<button type="button" id="eye">Show password</button>');q('#pw').after(eye);
 eye.onclick=()=>{const p=q('#pw'),s=p.type=='password';p.type=s?'text':'password';eye.textContent=s?'Hide password':'Show password'};
-const top=q('#side .top'),m=mk('<button class="kb" aria-label="Menu">☰</button>'),se=mk('<button class="kb" aria-label="Search">🔍</button>'),ad=mk('<button class="kb p" aria-label="New">+</button>');
-top.prepend(m);top.append(se,ad);m.onclick=()=>nav('profile');ad.onclick=()=>q('#fab').click();
+const top=q('#side .top'),m=mk('<button class="kb" aria-label="Menu">☰</button>'),se=mk('<button class="kb" aria-label="Search">🔍</button>'),ad=mk('<button class="kb" aria-label="New chat or group">⋮</button>');
+top.append(se,ad);ad.onclick=()=>q('#fab').click();
 se.onclick=()=>{let i=q('#panel .search input');if(!i){nav('discover');i=q('#panel .search input')}i&&i.focus()};
 const c=mk('<div id="kchips"><button data-k="chats">Chats</button><button data-k="friends">People</button><button data-k="discover">Cities</button></div>');top.after(c);
 c.onclick=e=>e.target.dataset.k&&nav(e.target.dataset.k);
 const sync=()=>{const t=q('nav button.on')?.dataset.t;c.style.display=['chats','friends','discover'].includes(t)?'':'none';for(const b of c.children)b.classList.toggle('on',b.dataset.k==t)};
 new MutationObserver(sync).observe(q('nav'),{subtree:true,attributes:true});sync();
-const tr=mk('<div id="tray">'+[['cam','📷','Camera'],['attach','🖼️','Gallery'],['mic','🎙️','Voice'],['aCall','📞','Audio Call']].map(a=>`<button type="button" data-g="${a[0]}"><i>${a[1]}</i>${a[2]}</button>`).join('')+'</div>');
-q('#bar').before(tr);tr.onclick=e=>{const b=e.target.closest('[data-g]');b&&q('#'+b.dataset.g).click()};
 })();
 </script>
 </body>
