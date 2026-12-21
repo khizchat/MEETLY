@@ -972,5 +972,95 @@ const top=q('#side .top'),ad=mk('<button class="kb" aria-label="New chat or grou
 top.append(ad);ad.onclick=()=>q('#fab').click();
 })();
 </script>
+<style id="v2">
+:root,:root[data-theme=light]{--a1:#6d5dfc;--a2:#3b82f6;--pri:#5b4cf0;--acc:#5b4cf0;--navy:#5b4cf0;--mine:linear-gradient(135deg,var(--a1),var(--a2));--page:#f6f7fb;--bg:#eef0f7;--sf:#fff;--tx:#111327;--mu:#6b7090;--bd:#e4e6f0;--their:#fff;--glass:#5b4cf012}
+:root[data-theme=dark]{--pri:#9d92ff;--acc:#9d92ff;--page:#0d0f1a;--bg:#090a12;--sf:#171a29;--tx:#eef0ff;--mu:#9297b8;--bd:#272b40;--their:#1c2032;--glass:#9d92ff1c}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#side .top b{font-size:28px;font-weight:800;letter-spacing:-.8px}
+#side .kb{background:var(--sf);border:1px solid var(--bd)}
+#side .row{margin:4px 10px;width:calc(100% - 20px);padding:10px 12px;border-radius:18px;background:var(--sf);box-shadow:0 1px 2px #1113270f}
+#side .row:after{display:none}
+#side .row:hover{transform:translateY(-1px);box-shadow:0 6px 18px #11132714}
+#side .row.on{background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--pri)}
+#side .chips button.on{background:var(--mine);color:#fff;box-shadow:0 4px 12px #5b4cf040}
+#side nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;border:1px solid var(--bd);border-radius:24px;box-shadow:0 10px 30px #11132724}
+#side nav button{height:52px;border-radius:18px}
+#side nav button.on{background:var(--glass);color:var(--pri)}
+.ch:not(.hide){background:color-mix(in srgb,var(--sf) 88%,transparent);box-shadow:0 2px 12px #1113270d}
+#msgs{background:radial-gradient(circle at 15% 10%,var(--glass),transparent 45%),radial-gradient(circle at 90% 85%,var(--glass),transparent 45%),var(--page)}
+body[data-wall=dots] #msgs{background:radial-gradient(var(--bd) 1.5px,transparent 2px) 0 0/22px 22px,var(--page)}
+body[data-wall=plain] #msgs{background:var(--page)}
+#msgs .b{font-size:var(--fs,15.5px);box-shadow:0 1px 3px #11132714!important;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.comp input{background:var(--sf)!important;min-height:42px}
+.comp.typing .send{background:var(--mine);color:#fff;border-radius:99px;height:40px}
+.btn,#wel .go,#auth .btn{background:var(--mine)!important;box-shadow:0 8px 20px #5b4cf040}
+#auth{background:radial-gradient(circle at 10% 0,#6d5dfc33,transparent 45%),radial-gradient(circle at 100% 100%,#3b82f633,transparent 45%),var(--page)}
+#auth .card{box-shadow:0 24px 60px #11132726;border:1px solid var(--bd)}
+@media(min-width:1100px){#app{max-width:1400px;height:calc(100dvh - 32px);margin:16px auto;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px #11132733;border:1px solid var(--bd)}}
+#emo{position:absolute;right:12px;bottom:74px;z-index:6;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:10px;background:var(--sf);border:1px solid var(--bd);border-radius:18px;box-shadow:0 12px 32px #0003}
+#emo button{font-size:23px;padding:4px}
+#down{position:absolute;right:16px;bottom:84px;width:40px;height:40px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);box-shadow:0 6px 16px #0003;z-index:4}
+#chat{position:relative}@media(max-width:760px){#chat{position:fixed}}
+#fbtn{grid-area:1/1/3/2;justify-self:end;font-size:18px;padding:6px}
+#find{margin:6px 12px;width:auto;flex:none}
+#look{max-width:340px}#look p{margin:12px 0 6px}#look div{display:flex;gap:8px;flex-wrap:wrap}
+#look button{padding:8px 13px;border-radius:12px;background:var(--glass)}
+#look .sq{width:38px;height:38px}
+@media(prefers-reduced-motion:reduce){#msgs .b{animation:none}}
+</style>
+<script>
+(()=>{const q=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),
+get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},
+btn=(t,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',label);b.onclick=fn;return b},
+chat=q('#chat'),comp=q('#comp'),txt=q('#txt'),msgs=q('#msgs'),panel=q('#panel');
+
+/* appearance */
+const colors={Violet:['#6d5dfc','#3b82f6'],Emerald:['#0f9f6e','#0e7490'],Rose:['#e11d74','#f97316'],Ocean:['#0369a1','#2563eb']};
+const apply=()=>{const c=colors[get('v2_color')]||colors.Violet,r=document.documentElement.style;r.setProperty('--a1',c[0]);r.setProperty('--a2',c[1]);r.setProperty('--fs',get('v2_size')||'15.5px');document.body.dataset.wall=get('v2_wall')||'glow'};
+apply();
+const look=document.createElement('dialog');look.id='look';document.body.append(look);
+const group=(title,items)=>{const p=document.createElement('p'),d=document.createElement('div');p.textContent=title;d.append(...items);look.append(p,d)};
+const pick=(k,v,label)=>btn(label,label,()=>{set(k,v);apply()});
+group('Accent color',Object.entries(colors).map(([n,c])=>{const b=pick('v2_color',n,n);b.textContent='';b.className='sq';b.style.background=`linear-gradient(135deg,${c})`;return b}));
+group('Chat wallpaper',[pick('v2_wall','glow','Glow'),pick('v2_wall','dots','Dots'),pick('v2_wall','plain','Plain')]);
+group('Message text size',[pick('v2_size','14px','Small'),pick('v2_size','15.5px','Medium'),pick('v2_size','18px','Large')]);
+group('Mode',['light','dark'].map(m=>btn(m=='light'?'Light':'Dark',m+' mode',()=>{document.documentElement.dataset.theme=m;set('meetly_theme',m)})));
+group('',[btn('Done','Close',()=>look.close())]);
+const pal=btn('🎨','Appearance',()=>look.showModal());pal.className='kb';q('#side .top').append(pal);
+
+/* emoji picker */
+const emo=document.createElement('div');emo.id='emo';emo.className='hide';
+'😀 😂 🥰 😍 😎 🤔 😢 😡 👍 👎 🙏 👏 🔥 ❤️ 🎉 ✨ 😴 🤝 💯 👀 😅 🙌 🤲 🌹'.split(' ').forEach(e=>emo.append(btn(e,e,()=>{txt.setRangeText(e,txt.selectionStart,txt.selectionEnd,'end');txt.dispatchEvent(new Event('input',{bubbles:true}))})));
+chat.append(emo);
+const eb=btn('😊','Emoji',()=>emo.classList.toggle('hide'));eb.className='ib';txt.before(eb);
+msgs.addEventListener('pointerdown',()=>emo.classList.add('hide'));
+
+/* drafts */
+const key=()=>'v2_draft_'+q('#chT').textContent;
+txt.addEventListener('input',()=>set(key(),txt.value));
+comp.addEventListener('submit',()=>{set(key(),'');emo.classList.add('hide')});
+new MutationObserver(()=>{emo.classList.add('hide');const d=get(key());if(d){txt.value=d;txt.dispatchEvent(new Event('input',{bubbles:true}))}}).observe(q('#chT'),{childList:true});
+
+/* search inside a chat */
+let term='';
+const filterMsgs=()=>all('#msgs .b').forEach(b=>b.classList.toggle('hide',!!term&&!b.textContent.toLowerCase().includes(term)));
+const fb=btn('🔍','Search messages',()=>{if(term){term='';fb.textContent='🔍';return filterMsgs()}const v=prompt('Search in this chat');if(v){term=v.toLowerCase();fb.textContent='✕';filterMsgs()}});
+fb.id='fbtn';q('#ch').append(fb);
+new MutationObserver(filterMsgs).observe(msgs,{childList:true});
+new MutationObserver(()=>{term='';fb.textContent='🔍';filterMsgs()}).observe(q('#chT'),{childList:true});
+
+/* jump to latest */
+const down=btn('↓','Jump to latest message',()=>msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'}));down.id='down';down.className='hide';chat.append(down);
+msgs.addEventListener('scroll',()=>down.classList.toggle('hide',msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<200));
+
+/* search the chat list */
+const find=document.createElement('input');find.id='find';find.placeholder='Search your chats';find.setAttribute('aria-label',find.placeholder);
+const filterRows=()=>{const v=find.value.toLowerCase();all('#panel .row').forEach(r=>r.classList.toggle('hide',!r.textContent.toLowerCase().includes(v)))};
+find.oninput=filterRows;
+let typing=false;find.onfocus=()=>typing=true;find.onblur=()=>setTimeout(()=>{if(find.isConnected)typing=false});
+new MutationObserver(()=>{if(q('#title').textContent!='Chats'||find.parentNode==panel)return;panel.prepend(find);if(typing)find.focus();filterRows()}).observe(panel,{childList:true});
+})();
+</script>
 </body>
 </html>
