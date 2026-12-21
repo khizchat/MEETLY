@@ -5,7 +5,7 @@
 <title>Meetly – Meet Your City</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3b3a">
-<meta name="description" content="Meetly – Meet Your City. Messenger by Muhammad Khizr.">
+<meta name="description" content="Meetly – Meet Your City. Messenger by Muhammad Khizar.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -195,6 +195,10 @@ nav button{height:48px;border-radius:99px}nav button.on{background:var(--glass)}
 .stats b{background:var(--glass);border-radius:14px;padding:10px 16px;font-size:13px}.stats{gap:8px}.set{margin:6px 12px;border:0;border-radius:16px;background:var(--glass)}
 .grid{gap:6px}.grid img{border-radius:12px}
 #panel>.mini{margin:4px 16px}.sheet{max-height:94dvh;padding:14px}.sheet .grid{grid-template-columns:repeat(4,1fr);background:var(--glass);border-radius:16px;padding:6px}.stats b{flex:1}.ch .back{font-size:24px}
+/* sharp UI: tabs wrap, no scrollbar */
+.chips{flex-wrap:wrap;overflow:visible;flex:none;padding-top:4px}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+svg{shape-rendering:geometricPrecision}
 </style>
 </head>
 <body>
@@ -209,7 +213,7 @@ nav button{height:48px;border-radius:99px}nav button.on{background:var(--glass)}
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="new-password">
   <div class="err" id="err"></div>
   <button class="btn" id="go">Login</button>
-  <p class="by">Made by Muhammad Khizr</p>
+  <p class="by">Made by Muhammad Khizar</p>
  </div>
 </section>
 
@@ -389,7 +393,7 @@ function render(){
  const p=$("#panel");p.replaceChildren();$("#title").textContent={chats:"Chats",friends:"Friends",discover:"Discover",status:"Status",profile:"Profile"}[tab];
  ({chats:renderChats,friends:renderFriends,discover:renderDiscover,status:renderStatus,profile:renderProfile})[tab](p)}
 
-$("#fab").onclick=()=>sheet(act("New message",()=>{tab="chats";showReq=false;render();$("#panel .search input")?.focus()}),act("New group",()=>newGroup("group")),act("New community",()=>newGroup("community")));
+$("#fab").onclick=()=>sheet(act("New message",()=>{tab="friends";render();$("#panel .search input")?.focus()}),act("New group",()=>newGroup("group")),act("New community",()=>newGroup("community")));
 const openGroup=g=>openChat({path:"groups/"+g.id+"/messages",groupId:g.id,title:g.name,sub:g.members.length+" members",group:true,color:colorOf(g.id)});
 const friendList=()=>S.friends.filter(f=>f.status=="accepted").map(f=>{const u=f.members.find(x=>x!=me.uid);return{uid:u,name:f.names?.[u]||"User"}});
 function picker(title,people,done){const picked=new Set(),n=[el("h3","",title)];people.forEach(f=>{const b=el("button","",f.name);b.type="button";b.onclick=()=>{picked.has(f.uid)?picked.delete(f.uid):picked.add(f.uid);b.textContent=(picked.has(f.uid)?"✓ ":"")+f.name};n.push(b)});
@@ -423,11 +427,6 @@ function userSearch(p,ph){
 let showReq=false,chip="All";
 const unread=c=>c.lastFrom&&c.lastFrom!=me.uid&&active?.chatId!=c.id&&(c.updatedAt?.toMillis?.()||0)>(+localStorage.getItem("lr_"+c.id)||0);
 function renderChats(p){
- userSearch(p,"Search");
- const tray=el("div","stories"),g={};S.statuses.filter(x=>x.expiresAt>Date.now()).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).forEach(x=>(g[x.uid]??=[]).push(x));
- const story=(n,c,fn)=>{const d=el("button","story"),a=el("div","av",ini(n));a.style.background=c;d.append(a,el("div","",n));d.onclick=fn;tray.append(d)};
- story(g[me.uid]?"Your story":"Add story",colorOf(me.userId),()=>{if(g[me.uid])viewStatus(g[me.uid]);else{tab="status";render()}});
- Object.keys(g).filter(u=>u!=me.uid).forEach(u=>story(g[u][0].name,colorOf(u),()=>viewStatus(g[u])));p.append(tray);
  const vis=S.chats.filter(c=>(c.updatedAt?.toMillis?.()||Date.now())>(me.hidden?.[c.id]||0)&&!has("blocked",c.members.find(x=>x!=me.uid)));
  const rq=vis.filter(isReq);if(rq.length||showReq)p.append(mini(showReq?"‹ Back to messages":"Requests ("+rq.length+")",()=>{showReq=!showReq;render()}));
  const chips=el("div","chips");["All","Unread","Favorites","Groups","Communities"].forEach(n=>{const b=el("button",n==chip?"on":"",n);b.onclick=()=>{chip=n;render()};chips.append(b)});p.append(chips);
@@ -535,7 +534,7 @@ function renderProfile(p){
  if(ip)row("Install Meetly","Add to your home screen.",mini("Install",()=>{ip.prompt();ip=null;render()}));
  const o=el("button","btn","Log out");o.style.cssText="margin:20px 16px;width:calc(100% - 32px);background:#d6336c";
  o.onclick=()=>{unsubMsgs&&unsubMsgs();active=null;page="";endCall();signOut(auth)};
- p.append(o,el("p","by","Meetly · Made by Muhammad Khizr"))}
+ p.append(o,el("p","by","Meetly · Made by Muhammad Khizar"))}
 
 /* ---------- CHAT ---------- */
 async function openDirect(u){
