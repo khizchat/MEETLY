@@ -292,6 +292,26 @@ nav button,nav button.on{background:none;font-size:10px;color:var(--mu)}nav butt
 .sheet{border-radius:14px 14px 0 0;background:var(--bg)}.sheet>button{background:var(--sf);color:var(--pri);border-radius:12px;font-weight:400;font-size:17px}
 dialog#dlg{border:0;border-radius:14px}.btn,#auth .btn,#wel .go{border-radius:12px}
 #wel,#auth{background:var(--sf);color:var(--tx)}#wel .si{color:var(--pri)}.sw.on{background:#34c759}
+
+/* iOS Settings */
+#panel.ios,#side:has(#panel.ios),#side:has(#panel.ios) .top{background:var(--bg)}
+.ios .grp{margin:0 16px 22px;border-radius:12px;background:var(--sf);box-shadow:none!important;overflow:hidden}
+.ios .grp button:not(.mini){position:relative;border:0;padding:7px 14px;min-height:46px;gap:12px}
+.ios .grp>*+*{border-top:.5px solid var(--bd)}
+.ios .grp i{width:29px;height:29px;border-radius:7px;flex:none}.ios .grp i svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ios .grp b{font-weight:400;font-size:17px}.ios .grp small{display:none}.ios .grp button:has(.sw) small{display:block;font-size:12px}
+.ios .grp em:not(.sw){font-size:22px;color:#c4c4c7}
+.ios .lbl{margin:0 32px 6px;font-size:13px;color:var(--mu);font-weight:400;text-transform:none}
+.ios .me-card{display:grid;grid-template-columns:60px 1fr auto;column-gap:12px;text-align:left;align-items:center;justify-items:start;margin:8px 16px 22px;padding:12px 14px;border-radius:12px;background:var(--sf);cursor:pointer}
+.ios .me-card .av{grid-row:1/4;width:60px;height:60px;font-size:24px;box-shadow:none}.ios .me-card h2{grid-column:2;font-size:21px;font-weight:500}.ios .me-card p{grid-column:2;font-size:13px;color:var(--mu)}.ios .me-card>div:not(.av){grid-column:2;font-size:13px}.ios .me-card .stats{display:none}.ios .me-card:after{content:"›";grid-column:3;grid-row:1/4;font-size:24px;color:#c4c4c7}
+.ios .set{margin:0;border-radius:0;background:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 14px}
+.ios .set b{font-weight:400;font-size:17px;display:block}.ios .set span{display:block;font-size:12px;color:var(--mu)}
+.ios .set select{border:0;background:none;color:var(--mu);font-size:16px}.ios .set .mini{background:none;color:var(--pri);font-weight:400;font-size:16px}
+.ios .set input[type=checkbox]{appearance:none;width:51px;height:31px;flex:none;margin:0;padding:0;border:0;border-radius:99px;background:#78788029;position:relative}
+.ios .set input[type=checkbox]:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0004;transition:left .2s}
+.ios .set input:checked{background:#34c759}.ios .set input:checked:after{left:22px}
+.ios>.mini{background:none;color:var(--pri);align-self:flex-start;font-size:17px;font-weight:400}
+.ios>.btn{background:var(--sf)!important;color:#ff3b30;font-weight:400;font-size:17px;margin-top:0!important}
 </style>
 </head>
 <body>
@@ -889,6 +909,17 @@ $("#msgs").addEventListener("click",e=>{const m=e.target.closest("img,video");if
 let idle;const arm=()=>{clearTimeout(idle);if(PV.idle&&PV.pin)idle=setTimeout(lock,60000)};["pointerdown","keydown"].forEach(n=>addEventListener(n,arm));arm();
 const _rp=renderProfile;renderProfile=p=>{_rp(p);if(page)return;const g=el("div","grp");
  [["media","🖼️","Blur photos and videos","Tap to reveal",!!PV.media],["exif","📍","Remove photo location","Strips hidden data from JPEG photos",PV.exif!==false],["idle","⏱️","Auto-lock after 1 minute",PV.pin?"Uses your PIN":"Set a PIN first",!!PV.idle]].forEach(([k,i,n,d,v])=>{const b=el("button"),t=el("span"),sw=el("em","sw"+(v?" on":""));t.append(el("b","",n),el("small","",d));b.type="button";b.append(el("i","",i),t,sw);b.onclick=()=>{setPV(k,!v);blurSet();arm();render()};g.append(b)});p.append(g)};
+})();
+
+/* iOS settings layout */
+(()=>{const I={"👤":["#007aff",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/>'],"🌍":["#5856d6",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18"/>'],"💬":["#34c759",'<path d="M21 11c0 9-12 9-14 6l-4 3 1-5C1 7 7 3 12 3s9 3 9 8z"/>'],"🔒":["#8e8e93",'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],"🚫":["#ff3b30",'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>'],"🖼️":["#ff9500",'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/>'],"📍":["#30b0c7",'<path d="M12 21s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="12" cy="9" r="2"/>'],"⏱️":["#af52de",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>']};
+const base=renderProfile;renderProfile=p=>{base(p);p.classList.add("ios");
+ const out=p.querySelector(":scope>.btn");
+ if(!page&&out){const g=[...p.querySelectorAll(":scope>.grp")].pop();if(g)p.insertBefore(g,out);
+  const h=p.querySelector(":scope>.prof");if(h){h.classList.add("me-card");h.tabIndex=0;h.onclick=()=>{page="edit";render()};h.onkeydown=e=>e.key=="Enter"&&h.click()}}
+ p.querySelectorAll(".grp i").forEach(i=>{const d=I[i.textContent];if(d){i.style.background=d[0];i.innerHTML='<svg viewBox="0 0 24 24">'+d[1]+'</svg>'}});
+ let g=null;[...p.children].forEach(c=>{if(!c.classList.contains("set")){g=null;return}if(!g){g=el("div","grp");p.insertBefore(g,c)}g.append(c)})};
+const r=render;render=()=>{$("#panel").classList.remove("ios");r()};
 })();
 </script>
 
